@@ -15,6 +15,7 @@ These are the current product and technical decisions. If a task conflicts with 
 
 - Build a Brazilian Portuguese-first product for recording and managing agreements, not a document-signing service.
 - The product is for everyday agreements between any people. It is not a lending or borrowing app: no loan category, loan templates, interest calculation, or lending language in product and store copy.
+- The product is for adults only (18+), including invitees who respond. Do not collect CPF or documents to enforce this; the age-assurance method requires legal review.
 - Use one product and one flow for everyone; do not split individual and professional users. Professional tools are optional features, not a separate mode.
 - The product includes a responsive web client that is also an installable PWA, plus native iOS and Android clients. The PWA is an addition and not a substitute for the mobile apps. Replace the Android app with the PWA only if the project owner confirms Google Play distribution is not viable.
 - Decline, block, and report are essential MVP features on every client, including for invitees without an account.
@@ -29,6 +30,7 @@ These are the current product and technical decisions. If a task conflicts with 
 - Record who accepted which exact version and when. Do not silently interpret a draft, invitation, view, or phone verification as acceptance or legal identity verification.
 - Agreement and acceptance history must be append-only at the application level. Do not describe a hash, audit log, or generated document as “tamper-proof” or legally enforceable by itself.
 - Record payment evidence and confirmations only. Do not custody, transfer, guarantee, intermediate, or lend money unless the product owner obtains legal advice and explicitly changes the scope.
+- Do not implement or collect data for the proposed reputation score until the owner approves `docs/SCORING.md` and counsel has reviewed it.
 - Never create public debtor lists, credit scores, or default public ratings.
 - AI output is a proposal only. A person must review and explicitly approve every term; AI must never accept or amend an agreement on anyone's behalf.
 

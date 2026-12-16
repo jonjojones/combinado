@@ -88,7 +88,7 @@ Recommended initial records:
 - `Amendment`: proposed change, proposer, target version, and status; accepted changes create a new agreement version.
 - `Obligation`: payment/task/milestone description, amount if applicable, currency, due date, and status.
 - `Evidence`: private object metadata and participant access policy.
-- `Block`: who blocked whom; stops new invitations and notifications from that party.
+- `Block`: who blocked whom; stops new invitations and notifications from that party. Changes or cancellations of an existing agreement remain passively visible in its record.
 - `Report`: reporter, reported party or agreement, reason, and review state; visible only to authorized reviewers.
 - `AuditEvent`: append-only application event with actor, agreement/version reference, and timestamp.
 
