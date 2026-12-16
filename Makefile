@@ -7,7 +7,11 @@ endif
 DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements?sslmode=disable
 export DATABASE_URL
 
-.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check web web-check ios-generate ios-project ios-check ios-live-test
+.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check web web-check ios-generate ios-project ios-check ios-live-test android-check android-live-test
+
+JAVA_HOME ?= /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+ANDROID_HOME ?= $(HOME)/Library/Android/sdk
+ANDROID_GRADLE = cd apps/android && JAVA_HOME='$(JAVA_HOME)' ANDROID_HOME='$(ANDROID_HOME)' ./gradlew --console=plain
 
 IOS_DESTINATION ?= platform=iOS Simulator,name=iPhone 16 Pro
 IOS_XCODEBUILD = cd apps/ios && xcodebuild -project Agreements.xcodeproj -destination '$(IOS_DESTINATION)' -derivedDataPath build
@@ -63,6 +67,12 @@ ios-check: ios-generate ios-project ## Generated-client drift, build and unit te
 
 ios-live-test: ios-project ## iOS end-to-end test (needs: make db migrate api)
 	$(IOS_XCODEBUILD) -scheme AgreementsLive test
+
+android-check: ## Build, unit tests, lint and minified release build for Android
+	$(ANDROID_GRADLE) :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+
+android-live-test: ## Android end-to-end test on an emulator (needs: make db migrate api)
+	$(ANDROID_GRADLE) :app:connectedDebugAndroidTest
 
 score-check: ## Score design B invariant: disputes never move a score
 	python3 -I tools/scoring-simulation/test_invariant.py
