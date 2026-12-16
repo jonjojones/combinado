@@ -1,0 +1,38 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# web
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# iOS
+DerivedData/
+xcuserdata/
+apps/ios/build/
+apps/ios/*.xcodeproj/
+apps/ios/.swiftpm/
+.build/
+
+# Android
+.gradle/
+.kotlin/
+local.properties
+apps/android/**/build/
+apps/android/.idea/
+
+# signing material
+*.p8
+*.p12
+*.pem
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# Go
+services/api/bin/

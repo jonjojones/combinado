@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: Agreements API
+  version: 0.1.0
+  description: >
+    Canonical HTTP contract for all clients. Keep to the subset all four generators support:
+    OpenAPI 3.0.3 without oneOf, anyOf, allOf or discriminators.
+  license:
+    name: Proprietary
+    url: https://example.invalid/license
+servers:
+  - url: /
+    description: Relative to the configured API base URL
+security: []
+tags:
+  - name: system
+    description: Service health
+paths:
+  /v1/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Service and database health
+      responses:
+        "200":
+          description: The service is ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: The service is running but a dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+components:
+  responses:
+    Error:
+      description: An error that reveals no internal or personal data
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, database, version]
+      properties:
+        status:
+          $ref: "#/components/schemas/HealthStatus"
+        database:
+          $ref: "#/components/schemas/DependencyStatus"
+        version:
+          type: string
+    HealthStatus:
+      type: string
+      enum: [ok, degraded]
+    DependencyStatus:
+      type: string
+      enum: [up, down]
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message, request_id]
+      properties:
+        code:
+          type: string
+          description: Stable machine-readable code. Clients localize from this, never from message.
+        message:
+          type: string
+        request_id:
+          type: string
