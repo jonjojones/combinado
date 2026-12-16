@@ -19,17 +19,16 @@ Possible positioning from the supplied brief: “A palavra continua tendo valor.
 
 ## Initial users and use cases
 
-1. **Independent service professionals:** record scope, price, materials, milestones, due dates, and completion with a customer.
-2. **Consumers and people they know:** record an informal loan, a shared expense, or an installment arrangement.
-3. **Invitees:** review and respond to an agreement through a mobile web link, without paying or installing an app.
+1. **Anyone making an everyday agreement with someone else:** favors, tasks, jobs, shared responsibilities, borrowed items, events, shared costs, or anything else two people agree on.
+2. **Invitees:** review and respond to an agreement through a mobile web link, without paying or installing an app.
 
-Owner decision (2026-12-16): support both service agreements and agreements between people who know each other (loans, shared costs) from day one. Demand for both remains a hypothesis from the supplied business brief, not independently validated demand.
+Owner decision (2026-12-16): the product is social agreements between any people. It is not a lending or borrowing app, moves no money, and does not separate individual from professional use. Demand remains a hypothesis, not independently validated.
 
 ## Core user journey
 
 1. A creator describes the arrangement using a guided form.
 2. The creator reviews a clear summary and sends an invitation link.
-3. The other participant opens a mobile-friendly page, reviews the exact terms, and accepts or proposes a change.
+3. The other participant opens a mobile-friendly page, reviews the exact terms, and accepts, declines, or proposes a change, and can block or report the sender.
 4. The creator reviews any proposed change. Both sides explicitly accept the same version before it becomes active.
 5. Participants record agreed milestones, payment evidence, and completion.
 6. Any later change is proposed as a new version; the original terms and history remain available to authorized participants.
@@ -52,7 +51,8 @@ Owner decision (2026-12-16): support both service agreements and agreements betw
 - Agreement versions, proposed amendments, and participant activity history.
 - Simple obligations such as a payment, task, or milestone.
 - Mobile web invitation and acceptance flow.
-- Responsive web app plus installable iOS and Android clients.
+- Decline, block, and report, with or without an account.
+- Responsive web app installable as a PWA, plus native iOS and Android clients.
 - Basic notification/reminder capability behind provider interfaces.
 - Export and account/data deletion flows designed with legal review.
 
@@ -63,7 +63,15 @@ Owner decision (2026-12-16): support both service agreements and agreements betw
 - Proprietary facial recognition, blockchain, or native wallet.
 - Claims that a phone number proves legal identity, or that an in-app acceptance is always an enforceable title.
 - AI acceptance or automatic modification of terms.
-- Automatic WhatsApp messaging through an unofficial integration.
+- WhatsApp Business features or any WhatsApp messaging integration, official or unofficial.
+
+## Monetization direction
+
+Owner decision (2026-12-16): subscriptions, documentation, and other professional tools. Invitees can always review and respond for free. Prices, plan contents, and billing providers are not yet decided.
+
+## Open decision: reputation
+
+The owner has expressed interest in a form of social scoring. Its design is undecided and under legal and product review. Until the owner decides, the existing prohibitions on public trust scores, credit scores, debtor lists, and default public ratings apply.
 
 ## Validation hypotheses
 

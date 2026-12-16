@@ -17,6 +17,7 @@ This document turns the architecture into bounded work packages. It is not autho
 
 Acceptance:
 
+- The web shell is installable as a PWA.
 - Web, iOS, and Android shells each build, launch, and display the result of the local API health check; verify iOS and Android on a simulator/emulator.
 - Add the layout in `ARCHITECTURE.md` with TypeScript workspace, Xcode project, Gradle build, and Go module.
 - Add a local PostgreSQL setup and migration command; no cloud credentials required.
@@ -31,7 +32,7 @@ Acceptance:
 
 Acceptance:
 
-- Create, edit, and list drafts for both service and personal agreements on web, iOS, and Android against the same API.
+- Create, edit, and list drafts for any everyday agreement, through one flow without a personal/professional split, on web, iOS, and Android against the same API.
 - Use platform secure storage for native credentials from the first authenticated build.
 - Add migrations and repository tests for core entities.
 - Enforce immutable sent versions and explicit state transitions in domain services.
@@ -47,10 +48,11 @@ Acceptance:
 Acceptance:
 
 - Create/edit a draft and show a plain-language review summary before sending.
-- Send, review, accept, and propose changes in both native apps; universal links/App Links open the app when installed and web otherwise.
+- Decline, block, and report work on web/PWA, iOS, and Android, including for an invitee without an account. Test that a blocked sender cannot invite or notify that person again.
+- Send, review, accept, decline, and propose changes in both native apps; universal links/App Links open the app when installed and web otherwise.
 - Share an opaque invitation URL; do not encode personal information in it.
 - A recipient can review the terms in mobile web without installing the app.
-- The recipient must take an explicit acceptance or propose-change action; link opening is not consent.
+- The recipient must take an explicit accept, decline, or propose-change action; link opening is not consent.
 - Exercise expired/revoked invitations, replay attempts, unauthorized agreement IDs, and version changes.
 - Add an accessible, localized status display for draft, waiting, active, changed, and complete states.
 
