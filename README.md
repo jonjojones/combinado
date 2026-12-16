@@ -13,14 +13,13 @@ Read [AGENTS.md](AGENTS.md) before changing anything.
 | `services/api` | Go API |
 | `apps/web` | Web client and installable PWA |
 | `apps/ios` | Native SwiftUI app |
+| `apps/android` | Native Kotlin / Jetpack Compose app |
 | `tools/openapi-swift` | Pinned Swift client generator |
 | `packages/api-client` | Generated TypeScript types and client |
 | `packages/shared/strings` | The pt-BR copy used by every client |
 | `db/migrations` | PostgreSQL migrations (goose) |
 | `packages/shared/fixtures` | JSON fixtures that every client must decode |
 | `tools/scoring-simulation` | Synthetic evaluation of score design B |
-
-The Android client has not been built yet, so Stage 0 is not complete.
 
 ## Run the API
 
@@ -54,8 +53,21 @@ Requires Xcode, an iOS 18+ simulator and XcodeGen (`brew install xcodegen`). Sta
 The Xcode project is generated from `apps/ios/project.yml`; edit that file, not the project.
 Name, bundle ID and API URL live in `apps/ios/Config`.
 
+## Run Android
+
+Requires JDK 21 and the Android SDK with platform 37.1. Start the API and an emulator first;
+the debug app reaches the API at `10.0.2.2:18080`.
+
+    cd apps/android
+    ./gradlew :app:installDebug
+
+The Kotlin client is generated from the contract on every build.
+Name, application ID and API URLs live in `apps/android/gradle.properties`.
+
 ## Check
 
+    make android-check
+    make android-live-test
     make ios-check
     make ios-live-test
     make api-check
