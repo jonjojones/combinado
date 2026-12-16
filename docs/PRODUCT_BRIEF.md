@@ -23,7 +23,7 @@ Possible positioning from the supplied brief: “A palavra continua tendo valor.
 2. **Consumers and people they know:** record an informal loan, a shared expense, or an installment arrangement.
 3. **Invitees:** review and respond to an agreement through a mobile web link, without paying or installing an app.
 
-Prioritize service agreements and simple personal financial agreements for discovery. These are hypotheses from the supplied business brief, not independently validated demand.
+Owner decision (2026-12-16): support both service agreements and agreements between people who know each other (loans, shared costs) from day one. Demand for both remains a hypothesis from the supplied business brief, not independently validated demand.
 
 ## Core user journey
 

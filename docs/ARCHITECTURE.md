@@ -1,11 +1,11 @@
 # Proposed architecture
 
 **Status:** Recommended starting point; validate vendor choices before production
-**Decision date:** 2026-12-16
+**Decision date:** 2026-12-16 (mobile revised the same day by the project owner: separate native clients replace Expo/React Native)
 
 ## Recommendation
 
-Build a small, API-first monorepo with a Go modular-monolith backend, a React/TypeScript web client, and a React Native/Expo mobile client that produces installable iOS and Android apps. Use a managed relational database and private object storage; defer the cloud-vendor decision until cost, contracts, region, data-transfer, and legal requirements are reviewed.
+Build a small, API-first monorepo with a Go modular-monolith backend, a React/TypeScript web client, a Swift/SwiftUI iOS app, and a Kotlin/Jetpack Compose Android app. Use a managed relational database and private object storage; defer the cloud-vendor decision until cost, contracts, region, data-transfer, and legal requirements are reviewed.
 
 This keeps the team small and the domain auditable, while supporting web invitations and first-class native apps from the same API.
 
@@ -20,13 +20,15 @@ This keeps the team small and the domain auditable, while supporting web invitat
 
 ### iOS and Android
 
-- Expo + React Native + TypeScript, with actual native navigation, platform APIs, deep links, and secure local credential storage.
-- Build and distribute separate iOS and Android binaries through the App Store and Google Play; use internal test builds before store submission.
-- Share TypeScript API types/client, input schemas, date/money formatting, and domain-independent utilities where safe. Do not force identical web and mobile UI components or hide platform behavior behind a webview.
+- iOS: Swift and SwiftUI, using Apple platform APIs directly (for example Keychain, universal links, APNs).
+- Android: Kotlin and Jetpack Compose, using Android platform APIs directly (for example Keystore, App Links, FCM).
+- Follow each platform's navigation, accessibility, and design conventions; do not force identical UI across platforms.
+- Build and distribute through the App Store and Google Play; use internal test builds before store submission.
+- Keep the clients consistent through the OpenAPI contract and shared language-neutral test fixtures. Enforce domain rules in the API rather than reimplementing them in each client.
 - Support universal links/app links so an invite opens the native app when installed and the web flow otherwise. The invite should still work if the user declines installation.
 - Account creation must have an in-app deletion path. Provide a working web deletion-request resource for Google Play and keep privacy disclosures consistent across stores and products.
 
-React Native renders native platform UI; Expo is the recommended framework for new React Native projects. Expo's EAS Build can create installable Android and iOS binaries and supports internal distribution. See [Research notes](RESEARCH.md#platform-and-runtime-evidence).
+Accepted trade-off: each mobile feature is implemented and tested twice in exchange for direct use of each platform's APIs and conventions.
 
 ## Backend and API
 
@@ -43,8 +45,8 @@ React Native renders native platform UI; Expo is the recommended framework for n
 ```text
 Web (React) ─────┐
                  ├── HTTPS / OpenAPI API ── Go modular monolith ── PostgreSQL
-iOS (Expo) ──────┤                              │
-Android (Expo) ──┘                              ├── Private object storage (evidence)
+iOS (SwiftUI) ───┤                              │
+Android (Compose)┘                              ├── Private object storage (evidence)
                                                 └── Job queue/worker ── notification adapters
 ```
 
@@ -55,10 +57,11 @@ The invitee experience is web-first and app-optional. Apps and web must call the
 ```text
 apps/
   web/                 # React web app and public/share routes
-  mobile/              # Expo / React Native iOS and Android app
+  ios/                 # Swift / SwiftUI app
+  android/             # Kotlin / Jetpack Compose app (Gradle)
 packages/
-  api-client/          # generated TypeScript client
-  shared/              # safe cross-client schemas and pure utilities
+  api-client/          # generated TypeScript client (web)
+  shared/              # language-neutral test fixtures and shared assets
 api/
   openapi.yaml         # canonical HTTP API contract
 services/
@@ -70,7 +73,7 @@ infra/                 # reviewed deployment definitions; no live resources by d
 docs/
 ```
 
-Use a TypeScript workspace for the web/mobile packages and a Go module for the backend. Do not add a second database or microservice before a measured need exists.
+Use a TypeScript workspace for web, an Xcode project for iOS, a Gradle build for Android, and a Go module for the backend. Generate each client's API types from the OpenAPI contract. Do not add a second database or microservice before a measured need exists.
 
 ## Domain model and invariants
 
