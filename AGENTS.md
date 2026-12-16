@@ -14,7 +14,11 @@ These are the current product and technical decisions. If a task conflicts with 
 ## Product and platform
 
 - Build a Brazilian Portuguese-first product for recording and managing agreements, not a document-signing service.
-- The product includes a responsive web client and installable iOS and Android clients. A web-only wrapper is not a substitute for the mobile apps.
+- The product is for everyday agreements between any people. It is not a lending or borrowing app: no loan category, loan templates, interest calculation, or lending language in product and store copy.
+- Use one product and one flow for everyone; do not split individual and professional users. Professional tools are optional features, not a separate mode.
+- The product includes a responsive web client that is also an installable PWA, plus native iOS and Android clients. The PWA is an addition and not a substitute for the mobile apps. Replace the Android app with the PWA only if the project owner confirms Google Play distribution is not viable.
+- Decline, block, and report are essential MVP features on every client, including for invitees without an account.
+- Do not build WhatsApp Business features or integrations. Users may share links through the operating system's share sheet.
 - Use Go for the API, React with TypeScript for web, Swift/SwiftUI for iOS, and Kotlin/Jetpack Compose for Android. The mobile apps are two separate native codebases; do not introduce React Native, Expo, Flutter, or another cross-platform UI layer.
 - Keep agreement participation accessible by mobile web link; invitees must not need to install an app or pay to review and respond.
 - Treat the project name as provisional until trademark and domain checks are completed.

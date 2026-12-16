@@ -13,6 +13,7 @@ This keeps the team small and the domain auditable, while supporting web invitat
 
 ### Web
 
+- Installable as a PWA (manifest and service worker). Never cache invitation tokens, agreement contents, or evidence in the service worker.
 - React + TypeScript, using a framework with server rendering for public landing pages and shareable agreement routes (recommended: Next.js).
 - The agreement invitation page must work well on mobile browsers and not require an account just to view the invitation.
 - Require appropriate authentication/verification before sensitive actions such as accepting, proposing changes, or accessing private evidence.
@@ -87,6 +88,8 @@ Recommended initial records:
 - `Amendment`: proposed change, proposer, target version, and status; accepted changes create a new agreement version.
 - `Obligation`: payment/task/milestone description, amount if applicable, currency, due date, and status.
 - `Evidence`: private object metadata and participant access policy.
+- `Block`: who blocked whom; stops new invitations and notifications from that party.
+- `Report`: reporter, reported party or agreement, reason, and review state; visible only to authorized reviewers.
 - `AuditEvent`: append-only application event with actor, agreement/version reference, and timestamp.
 
 Keep acceptance separate from account verification. Store the exact version each participant accepted. A changed version must not inherit prior acceptances. A hash can help detect accidental inconsistency; it does not by itself prove identity, prevent privileged tampering, or make a record legally enforceable.
@@ -148,7 +151,7 @@ Baseline operational requirements:
 
 - Cloud/vendor and hosting region.
 - Authentication/OTP and identity-verification vendors.
-- Notification providers, including any official WhatsApp Business integration.
+- Notification providers (push, email, SMS).
 - E-signature-provider integration and legal acceptance claims.
 - AI provider and use of agreement content.
 - Pricing and paid plan implementation.
