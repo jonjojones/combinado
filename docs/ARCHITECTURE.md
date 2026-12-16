@@ -81,7 +81,7 @@ Use a TypeScript workspace for web, an Xcode project for iOS, a Gradle build for
 Recommended initial records:
 
 - `User`: account identity and minimum profile fields.
-- `Agreement`: stable ID, category, creator, state, current version, timestamps.
+- `Agreement`: stable ID, optional template ID, creator, state, current version, timestamps.
 - `AgreementVersion`: immutable terms snapshot, author, creation time, canonical content hash.
 - `Participant`: user or invited party, role, invitation state, and verification level.
 - `Acceptance`: participant, exact version ID/hash, action, server timestamp, and authentication context.
@@ -100,6 +100,9 @@ Prefer explicit state transitions, for example:
 draft -> awaiting_acceptance -> active -> completed
                     |             |
                     +-> declined  +-> cancelled
+                    +-> withdrawn
+                    +-> expired
+                    +-> superseded (by a newer proposed version)
 ```
 
 Model amendments as a separate proposal/approval process rather than mutating an active version. Keep legal state names provisional until reviewed by counsel.
