@@ -15,7 +15,7 @@ These are the current product and technical decisions. If a task conflicts with 
 
 - Build a Brazilian Portuguese-first product for recording and managing agreements, not a document-signing service.
 - The product includes a responsive web client and installable iOS and Android clients. A web-only wrapper is not a substitute for the mobile apps.
-- Use Go for the API, React with TypeScript for web, and Expo/React Native with TypeScript for native iOS and Android.
+- Use Go for the API, React with TypeScript for web, Swift/SwiftUI for iOS, and Kotlin/Jetpack Compose for Android. The mobile apps are two separate native codebases; do not introduce React Native, Expo, Flutter, or another cross-platform UI layer.
 - Keep agreement participation accessible by mobile web link; invitees must not need to install an app or pay to review and respond.
 - Treat the project name as provisional until trademark and domain checks are completed.
 

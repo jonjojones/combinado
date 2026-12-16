@@ -16,10 +16,10 @@ This document turns the architecture into bounded work packages. It is not autho
 
 Acceptance:
 
-- Add the layout in `ARCHITECTURE.md` with TypeScript workspace configuration and Go module.
+- Add the layout in `ARCHITECTURE.md` with TypeScript workspace, Xcode project, Gradle build, and Go module.
 - Add a local PostgreSQL setup and migration command; no cloud credentials required.
 - Add `api/openapi.yaml` with health check and initial error conventions.
-- Add format, lint, test, and build commands for web, mobile, and Go.
+- Add format, lint, test, and build commands for web, iOS, Android, and Go.
 - Add `.env.example`, ignore local secrets, and make clean-checkout setup reproducible.
 - CI validates formatting, type checks, tests, and builds without deploying.
 
@@ -51,7 +51,7 @@ Acceptance:
 
 ## Stage 3 — Native iOS and Android clients
 
-**Deliver:** Expo application distributed to internal testers on both platforms.
+**Deliver:** SwiftUI and Jetpack Compose applications distributed to internal testers.
 
 Acceptance:
 

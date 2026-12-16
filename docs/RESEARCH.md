@@ -5,8 +5,8 @@
 
 ## Platform and runtime evidence
 
-- **React Native / Expo:** The React Native documentation recommends using a framework for new applications and describes Expo as a production-grade React Native framework. Expo documents one TypeScript/JavaScript project running on native devices and EAS Build producing installable iOS and Android binaries. This supports a shared React Native codebase for real mobile applications, not a webview-only strategy.
-  Sources: [React Native: Get Started](https://reactnative.dev/docs/environment-setup), [Expo documentation](https://docs.expo.dev/), [EAS Build introduction](https://docs.expo.dev/build/introduction/).
+- **Native mobile:** The project owner chose separate SwiftUI and Jetpack Compose apps on 2026-12-16, replacing the earlier Expo/React Native recommendation.
+  Sources: [SwiftUI](https://developer.apple.com/swiftui/), [Jetpack Compose](https://developer.android.com/compose).
 - **Go:** The official release history lists Go 1.27.5, released 2026-12-08, and states that each major release is supported until two newer major releases exist. Select the newest supported patch release at implementation time; do not pin this research snapshot as an evergreen version recommendation.
   Source: [Go release history](https://go.dev/doc/devel/release).
 - **PostgreSQL:** The official policy says major versions receive five years of support. Select a currently supported major version that is available from the chosen managed provider, and review its patch/EOL schedule during deployment planning.
