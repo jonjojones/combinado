@@ -12,13 +12,15 @@ Read [AGENTS.md](AGENTS.md) before changing anything.
 | `api/openapi.yaml` | Canonical API contract |
 | `services/api` | Go API |
 | `apps/web` | Web client and installable PWA |
+| `apps/ios` | Native SwiftUI app |
+| `tools/openapi-swift` | Pinned Swift client generator |
 | `packages/api-client` | Generated TypeScript types and client |
 | `packages/shared/strings` | The pt-BR copy used by every client |
 | `db/migrations` | PostgreSQL migrations (goose) |
 | `packages/shared/fixtures` | JSON fixtures that every client must decode |
 | `tools/scoring-simulation` | Synthetic evaluation of score design B |
 
-The native clients are the remaining slices of Stage 0.
+The Android client has not been built yet, so Stage 0 is not complete.
 
 ## Run the API
 
@@ -42,8 +44,20 @@ Requires Node 24 and pnpm. Start the API first.
 
 The service worker stores one offline page and nothing else.
 
+## Run iOS
+
+Requires Xcode, an iOS 18+ simulator and XcodeGen (`brew install xcodegen`). Start the API first.
+
+    make ios-project
+    open apps/ios/Agreements.xcodeproj
+
+The Xcode project is generated from `apps/ios/project.yml`; edit that file, not the project.
+Name, bundle ID and API URL live in `apps/ios/Config`.
+
 ## Check
 
+    make ios-check
+    make ios-live-test
     make api-check
     make web-check
     make score-check

@@ -1,0 +1,84 @@
+name: Agreements
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: pt-BR
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  OpenAPIRuntime:
+    url: https://github.com/apple/swift-openapi-runtime
+    exactVersion: 1.13.4
+  OpenAPIURLSession:
+    url: https://github.com/apple/swift-openapi-urlsession
+    exactVersion: 1.4.0
+targets:
+  Agreements:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: ../../packages/shared/strings/pt-BR.json
+        buildPhase: resources
+    dependencies:
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleLocalizations: [pt-BR]
+        APIBaseURL: $(API_BASE_URL)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  AgreementsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - path: ../../packages/shared/fixtures
+        buildPhase: resources
+    dependencies:
+      - target: Agreements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: true
+  AgreementsLiveTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [LiveTests]
+    dependencies:
+      - target: Agreements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).livetests
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  Agreements:
+    build:
+      targets:
+        Agreements: all
+    test:
+      targets: [AgreementsTests]
+  AgreementsLive:
+    build:
+      targets:
+        Agreements: all
+    test:
+      targets: [AgreementsLiveTests]

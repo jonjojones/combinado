@@ -1,0 +1,5 @@
+// The public name is configuration until trademark clearance (decision D1).
+APP_DISPLAY_NAME = Acordos (dev)
+APP_BUNDLE_ID = dev.local.agreements
+// "$()" keeps xcconfig from reading "//" as a comment.
+API_BASE_URL = http:/$()/127.0.0.1:18080

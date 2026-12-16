@@ -7,7 +7,10 @@ endif
 DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements?sslmode=disable
 export DATABASE_URL
 
-.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check web web-check
+.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check web web-check ios-generate ios-project ios-check ios-live-test
+
+IOS_DESTINATION ?= platform=iOS Simulator,name=iPhone 16 Pro
+IOS_XCODEBUILD = cd apps/ios && xcodebuild -project Agreements.xcodeproj -destination '$(IOS_DESTINATION)' -derivedDataPath build
 
 help: ## List commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST)
@@ -46,6 +49,20 @@ web-check: ## Generated-client drift, types, lint, tests and build for web
 	@before=$$(cksum < packages/api-client/src/api.gen.ts) && pnpm generate && \
 		test "$$before" = "$$(cksum < packages/api-client/src/api.gen.ts)" || { echo "generated client was stale"; exit 1; }
 	pnpm run check
+
+ios-generate: ## Regenerate the Swift client from api/openapi.yaml
+	swift run --package-path tools/openapi-swift swift-openapi-generator generate api/openapi.yaml \
+		--config tools/openapi-swift/config.yaml --output-directory apps/ios/Sources/Generated
+
+ios-project: ## Generate the Xcode project
+	cd apps/ios && xcodegen generate
+
+ios-check: ios-generate ios-project ## Generated-client drift, build and unit tests for iOS
+	git diff --exit-code -- apps/ios/Sources/Generated
+	$(IOS_XCODEBUILD) -scheme Agreements test
+
+ios-live-test: ios-project ## iOS end-to-end test (needs: make db migrate api)
+	$(IOS_XCODEBUILD) -scheme AgreementsLive test
 
 score-check: ## Score design B invariant: disputes never move a score
 	python3 -I tools/scoring-simulation/test_invariant.py
