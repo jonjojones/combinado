@@ -1,0 +1,10 @@
+{
+  "name": "agreements",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": { "node": ">=24.14.0" },
+  "scripts": {
+    "generate": "pnpm --filter @agreements/api-client generate",
+    "check": "pnpm -r typecheck && pnpm -r lint && pnpm -r test && pnpm --filter @agreements/web build"
+  }
+}

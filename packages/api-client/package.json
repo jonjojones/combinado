@@ -1,0 +1,15 @@
+{
+  "name": "@agreements/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/api.gen.ts" },
+  "scripts": {
+    "generate": "orval --config orval.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "orval": "8.53.0",
+    "typescript": "6.0.3"
+  }
+}

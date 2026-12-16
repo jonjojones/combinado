@@ -7,7 +7,7 @@ endif
 DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements?sslmode=disable
 export DATABASE_URL
 
-.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check
+.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check web web-check
 
 help: ## List commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST)
@@ -37,6 +37,15 @@ api-check: ## Format, generated-code drift, vet, test and build for the API
 	cd services/api && go vet ./...
 	cd services/api && go test -race ./...
 	cd services/api && go build ./...
+
+web: ## Build and run the web/PWA client on 127.0.0.1:3000
+	pnpm --filter @agreements/web build
+	pnpm --filter @agreements/web start
+
+web-check: ## Generated-client drift, types, lint, tests and build for web
+	@before=$$(cksum < packages/api-client/src/api.gen.ts) && pnpm generate && \
+		test "$$before" = "$$(cksum < packages/api-client/src/api.gen.ts)" || { echo "generated client was stale"; exit 1; }
+	pnpm run check
 
 score-check: ## Score design B invariant: disputes never move a score
 	python3 -I tools/scoring-simulation/test_invariant.py
