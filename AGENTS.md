@@ -1,0 +1,48 @@
+# Instructions for agents working on Combinado
+
+## Read first
+
+Before changing code or product behavior, read:
+
+1. [Product brief](docs/PRODUCT_BRIEF.md)
+2. [Architecture](docs/ARCHITECTURE.md)
+3. [Implementation guide](docs/IMPLEMENTATION_GUIDE.md)
+4. [Research notes](docs/RESEARCH.md) for legal, privacy, and platform constraints
+
+These are the current product and technical decisions. If a task conflicts with them, explain the conflict and ask the project owner before expanding scope.
+
+## Product and platform
+
+- Build a Brazilian Portuguese-first product for recording and managing agreements, not a document-signing service.
+- The product includes a responsive web client and installable iOS and Android clients. A web-only wrapper is not a substitute for the mobile apps.
+- Use Go for the API, React with TypeScript for web, and Expo/React Native with TypeScript for native iOS and Android.
+- Keep agreement participation accessible by mobile web link; invitees must not need to install an app or pay to review and respond.
+- Treat the project name as provisional until trademark and domain checks are completed.
+
+## Non-negotiable domain rules
+
+- A sent agreement version is immutable. Any change is a new version/amendment and requires the affected participants' explicit acceptance.
+- Record who accepted which exact version and when. Do not silently interpret a draft, invitation, view, or phone verification as acceptance or legal identity verification.
+- Agreement and acceptance history must be append-only at the application level. Do not describe a hash, audit log, or generated document as “tamper-proof” or legally enforceable by itself.
+- Record payment evidence and confirmations only. Do not custody, transfer, guarantee, intermediate, or lend money unless the product owner obtains legal advice and explicitly changes the scope.
+- Never create public debtor lists, credit scores, or default public ratings.
+- AI output is a proposal only. A person must review and explicitly approve every term; AI must never accept or amend an agreement on anyone's behalf.
+
+## Privacy and security
+
+- Minimize personal data. Do not collect CPF, identity-document images, biometrics, contacts, or location for the initial product unless a separately approved feature requires it.
+- Enforce authorization on every agreement read and write; being able to guess or receive an agreement ID is not authorization.
+- Keep invitation credentials high entropy, revocable, scoped to the intended action, and excluded from logs and analytics.
+- Never log agreement text, evidence contents, OTPs, access tokens, invitation secrets, or unnecessary personal data.
+- Keep application access logs separate from product audit events and use a retention policy reviewed for LGPD and Marco Civil requirements.
+- Use private object storage for evidence, short-lived upload/download authorization, TLS, managed secrets, least privilege, backups, and tested deletion/retention workflows.
+- Account deletion, privacy policy, and data disclosures must be included in both mobile clients and the web experience before public release. Preserve only data that has a documented legal basis and retention rationale.
+- Do not send agreement contents to an AI or other third party without an approved privacy assessment, user disclosure, and appropriate provider terms.
+
+## Engineering workflow
+
+- Keep changes small and within the requested milestone. Do not add a vendor, paid service, or cloud resource without approval.
+- Treat `api/openapi.yaml` as the API contract once it is introduced. Keep generated clients and server handlers consistent with it.
+- Add focused tests for new behavior, including authorization and agreement-version acceptance rules. Run the smallest relevant test suite, then report commands and results.
+- Do not commit credentials, real customer data, or local environment files. Provide `.env.example` with placeholders instead.
+- After completing and validating a requested unit of work, create a focused git commit as requested by the project owner. Do not rewrite existing history.
