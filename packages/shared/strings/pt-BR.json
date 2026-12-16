@@ -1,0 +1,12 @@
+{
+  "tagline": "Acordos do dia a dia, claros para os dois lados.",
+  "health.title": "Conexão com o servidor",
+  "health.loading": "Verificando…",
+  "health.ok": "Tudo funcionando",
+  "health.degraded": "Serviço com instabilidade",
+  "health.unreachable": "Não foi possível conectar",
+  "health.version": "Versão {version}",
+  "health.retry": "Tentar de novo",
+  "offline.title": "Você está sem internet",
+  "offline.body": "Conecte-se para continuar. Nada do que você fez sem conexão foi enviado."
+}
