@@ -1,0 +1,19 @@
+name: agreements
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: agreements
+      POSTGRES_DB: agreements
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U agreements -d agreements"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  postgres:
