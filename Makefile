@@ -6,8 +6,9 @@ endif
 
 DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements?sslmode=disable
 export DATABASE_URL
+TEST_DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements_test?sslmode=disable
 
-.PHONY: help db db-stop migrate migrate-status api api-generate api-check score-check web web-check ios-generate ios-project ios-check ios-live-test android-check android-live-test
+.PHONY: help db db-stop db-test-create db-test migrate migrate-status api api-generate api-check score-check web web-check ios-generate ios-project ios-check ios-live-test android-check android-live-test
 
 JAVA_HOME ?= /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 ANDROID_HOME ?= $(HOME)/Library/Android/sdk
@@ -24,6 +25,13 @@ db: ## Start local PostgreSQL
 
 db-stop: ## Stop local PostgreSQL, keeping its data
 	docker compose stop postgres
+
+db-test-create: ## Create the local test database if it is missing
+	docker compose exec -T postgres sh -c "psql -U agreements -Atc \"select 1 from pg_database where datname = 'agreements_test'\" | grep -q 1 || createdb -U agreements agreements_test"
+
+db-test: ## Repository and schema tests (needs: make db db-test-create; adds synthetic rows)
+	cd services/api && DATABASE_URL='$(TEST_DATABASE_URL)' go run ./cmd/migrate up
+	cd services/api && TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 ./internal/postgres
 
 migrate: ## Apply migrations
 	cd services/api && go run ./cmd/migrate up
