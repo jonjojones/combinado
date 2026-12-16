@@ -71,10 +71,14 @@ Name, application ID and API URLs live in `apps/android/gradle.properties`.
     make ios-check
     make ios-live-test
     make api-check
+    make db-test-create db-test
     make web-check
     make score-check
 
 `make` alone lists every command.
+
+`make api-check` skips the database tests; `make db-test` runs them. They use a separate
+`agreements_test` database, add synthetic rows and never remove any.
 
 CI runs the API and web checks on every push. The iOS workflow is started by hand, because macOS
 minutes are expensive and paid CI is not approved.
