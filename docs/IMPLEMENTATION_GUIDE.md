@@ -5,6 +5,7 @@ This document turns the architecture into bounded work packages. It is not autho
 ## Working rules
 
 - Check [AGENTS.md](../AGENTS.md) and the [architecture](ARCHITECTURE.md) before implementation.
+- Build all platforms together (owner decision, 2026-12-16): each stage's user-facing work ships on the API, web, iOS, and Android, and is verified on each before the stage is complete.
 - Work in small, reviewable increments. Do not build every stage in a single change.
 - Maintain a runnable local development path and document exact commands.
 - Commit each requested, validated unit of work as directed by the project owner.
@@ -16,6 +17,7 @@ This document turns the architecture into bounded work packages. It is not autho
 
 Acceptance:
 
+- Web, iOS, and Android shells each build, launch, and display the result of the local API health check; verify iOS and Android on a simulator/emulator.
 - Add the layout in `ARCHITECTURE.md` with TypeScript workspace, Xcode project, Gradle build, and Go module.
 - Add a local PostgreSQL setup and migration command; no cloud credentials required.
 - Add `api/openapi.yaml` with health check and initial error conventions.
@@ -23,12 +25,14 @@ Acceptance:
 - Add `.env.example`, ignore local secrets, and make clean-checkout setup reproducible.
 - CI validates formatting, type checks, tests, and builds without deploying.
 
-## Stage 1 — Agreement domain and API
+## Stage 1 — Agreement domain, API, and drafting on all clients
 
-**Deliver:** tested domain model and persistence for drafts, versions, participants, acceptance, and amendments.
+**Deliver:** tested domain model and persistence for drafts, versions, participants, acceptance, and amendments, plus account access and draft screens on web, iOS, and Android.
 
 Acceptance:
 
+- Create, edit, and list drafts for both service and personal agreements on web, iOS, and Android against the same API.
+- Use platform secure storage for native credentials from the first authenticated build.
 - Add migrations and repository tests for core entities.
 - Enforce immutable sent versions and explicit state transitions in domain services.
 - Acceptance records refer to one exact agreement version; no mutation can alter what a participant accepted.
@@ -36,35 +40,36 @@ Acceptance:
 - Add participant-level authorization tests for read, write, accept, and amendment endpoints.
 - Use OpenAPI as the source contract and return consistent, non-sensitive error responses.
 
-## Stage 2 — Web invitation and acceptance
+## Stage 2 — Invitation and acceptance on all clients
 
-**Deliver:** creator flow and invitee mobile-web flow.
+**Deliver:** creator and invitee flows on web, iOS, and Android, including the no-install mobile-web path.
 
 Acceptance:
 
 - Create/edit a draft and show a plain-language review summary before sending.
+- Send, review, accept, and propose changes in both native apps; universal links/App Links open the app when installed and web otherwise.
 - Share an opaque invitation URL; do not encode personal information in it.
 - A recipient can review the terms in mobile web without installing the app.
 - The recipient must take an explicit acceptance or propose-change action; link opening is not consent.
 - Exercise expired/revoked invitations, replay attempts, unauthorized agreement IDs, and version changes.
 - Add an accessible, localized status display for draft, waiting, active, changed, and complete states.
 
-## Stage 3 — Native iOS and Android clients
+## Stage 3 — Account lifecycle and internal distribution
 
-**Deliver:** SwiftUI and Jetpack Compose applications distributed to internal testers.
+**Deliver:** account lifecycle on all clients, and SwiftUI and Jetpack Compose applications distributed to internal testers.
 
 Acceptance:
 
 - Build and install real iOS and Android binaries; verify behavior on both platforms.
-- Add navigation and deep links for invitations, with a web fallback when the app is absent.
+- Verify invitation deep links and the web fallback on signed builds and physical devices.
 - Use platform secure storage for credentials; never persist invite secrets in analytics or logs.
-- Support account creation and a discoverable in-app account deletion request.
+- Provide discoverable account deletion in both apps and a deletion-request page on web.
 - Verify privacy disclosures, permissions, and data collection are minimal and consistent.
 - Keep the invitee flow available without a mobile app install.
 
 ## Stage 4 — Obligations, evidence, and notifications
 
-**Deliver:** optional follow-through for tasks/milestones/payments, evidence, and reminders.
+**Deliver:** optional follow-through for tasks/milestones/payments, evidence, and reminders on web, iOS, and Android.
 
 Acceptance:
 

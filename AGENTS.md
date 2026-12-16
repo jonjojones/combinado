@@ -41,6 +41,7 @@ These are the current product and technical decisions. If a task conflicts with 
 
 ## Engineering workflow
 
+- Build each user-facing feature across the API, web, iOS, and Android in the same milestone. A milestone is not complete while one of those is missing.
 - Keep changes small and within the requested milestone. Do not add a vendor, paid service, or cloud resource without approval.
 - Treat `api/openapi.yaml` as the API contract once it is introduced. Keep generated clients and server handlers consistent with it.
 - Add focused tests for new behavior, including authorization and agreement-version acceptance rules. Run the smallest relevant test suite, then report commands and results.
