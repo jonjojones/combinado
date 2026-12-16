@@ -80,8 +80,8 @@ Name, application ID and API URLs live in `apps/android/gradle.properties`.
 `make api-check` skips the database tests; `make db-test` runs them. They use a separate
 `agreements_test` database, add synthetic rows and never remove any.
 
-CI runs the API and web checks on every push. The iOS workflow is started by hand, because macOS
-minutes are expensive and paid CI is not approved.
+CI runs the API, database and web checks on every push. The iOS and Android workflows are started
+by hand, because their minutes add up and paid CI is not approved.
 
 ## Troubleshooting
 
