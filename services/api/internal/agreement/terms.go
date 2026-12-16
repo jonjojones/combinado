@@ -145,7 +145,7 @@ func safeText(s string, multiline bool) bool {
 			if !multiline {
 				return false
 			}
-		case unicode.IsControl(r), unicode.Is(unicode.Bidi_Control, r), r == ' ', r == ' ':
+		case unicode.IsControl(r), unicode.Is(unicode.Bidi_Control, r), r == '\u2028', r == '\u2029':
 			return false
 		}
 	}
