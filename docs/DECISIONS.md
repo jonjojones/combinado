@@ -16,3 +16,15 @@ Approved by the project owner on 2026-12-16. Rationale and evidence: section 7 o
 | D10 CPF | None in v1. Reminders are not payment demands. |
 
 Decisions D11-D20 in the report are open, except D19 and the payment-exclusion and gate-order parts of D20, which are applied in [SCORING.md](SCORING.md).
+
+## Identity, score and ownership
+
+Approved by the project owner on 2026-12-16, after the [digital identity, score and ownership research](<../reports/Digital identity score and ownership.md>). Only the decisions below are adopted; that report's other recommendations are not.
+
+| ID | Decision |
+|---|---|
+| D21 Digital ID | Becoming a default or established digital ID is not a goal and must not be claimed. |
+| D22 Score as a standard | Becoming a widely accepted trust or score standard is not a goal and must not be claimed. |
+| D23 Proof of ownership | Proving, registering or transferring ownership of things is not a goal and must not be claimed. |
+| D24 Own your records | People owning their records is a goal: access and control of their own records, with free export. It does not override the other participant's rights or lawful retention. |
+| D25 Score B | Design B stays as approved in [SCORING.md](SCORING.md), including its shareable positive tier and its legal gate. The report's recommendations to park it or replace that tier are not adopted. |
