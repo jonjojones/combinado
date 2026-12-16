@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"agreements/api/internal/account"
 	"agreements/api/internal/apigen"
 )
 
@@ -28,21 +29,30 @@ type Logs struct {
 }
 
 type server struct {
-	db Pinger
+	db       Pinger
+	accounts *account.Service
+	app      *slog.Logger
 }
 
 // New returns the complete handler, middleware included.
-func New(db Pinger, logs Logs) http.Handler {
-	return wrap(routes(db), logs)
+func New(db Pinger, accounts *account.Service, logs Logs) http.Handler {
+	return wrap(routes(&server{db: db, accounts: accounts, app: logs.App}), logs)
 }
 
-func routes(db Pinger) *http.ServeMux {
+func routes(s *server) *http.ServeMux {
 	mux := http.NewServeMux()
-	apigen.HandlerFromMux(&server{db: db}, mux)
-	mux.HandleFunc("/v1/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Allow", "GET, HEAD")
-		writeError(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed.")
-	})
+	apigen.HandlerFromMux(s, mux)
+	for path, allow := range map[string]string{
+		"/v1/health":                "GET, HEAD",
+		"/v1/auth/email/challenges": "POST",
+		"/v1/auth/email/sessions":   "POST",
+		"/v1/session":               "GET, HEAD, DELETE",
+	} {
+		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Allow", allow)
+			writeError(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "Method not allowed.")
+		})
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusNotFound, "not_found", "Resource not found.")
 	})

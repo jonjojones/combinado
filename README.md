@@ -34,6 +34,33 @@ Requires Go 1.27 (fetches 1.27.5 itself) and Docker.
 The API writes application logs to stdout and access logs (IP and source port) to stderr.
 Store and retain them separately.
 
+## Sign-in
+
+Sign-in is a code sent to an email address. No email vendor is approved, so nothing sends email yet
+and `make api` answers "sign-in unavailable". To try sign-in locally, run this instead:
+
+    make db
+    make migrate
+    make api-dev
+
+Use any address at a reserved test domain, such as `ana@example.com`, and the code `246810`.
+This test adapter is compiled only with the `devauth` build tag, listens only on loopback,
+refuses real domains and sends or logs nothing.
+
+The server stores a keyed identifier in place of the email, and a hash in place of the session token.
+iOS keeps the token in the Keychain, Android encrypts it with a Keystore key, and the web uses an
+httpOnly cookie. `make web` allows that cookie over plain HTTP for local use only.
+
+A code proves access to an inbox. It is not identity or age verification.
+
+Before sign-in is used with real people:
+
+- approve an email provider and its privacy assessment;
+- create `AUTH_KEY` as a managed, backed-up secret (changing it disconnects accounts from their emails);
+- add per-IP rate limits at the hosting edge (the API limits per address and in total);
+- add deletion jobs for expired challenges and sessions, with a reviewed retention period;
+- ship account deletion, the privacy policy and data disclosures on every client.
+
 ## Run web/PWA
 
 Requires Node 24 and pnpm. Start the API first.
@@ -74,6 +101,8 @@ Name, application ID and API URLs live in `apps/android/gradle.properties`.
     make db-test-create db-test
     make web-check
     make score-check
+
+The live tests need `make api-dev` running.
 
 `make` alone lists every command.
 

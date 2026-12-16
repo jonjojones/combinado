@@ -55,7 +55,7 @@ func TestHealthMatchesSharedFixtures(t *testing.T) {
 	} {
 		logs, app, _ := testLogs()
 		w := httptest.NewRecorder()
-		New(fakeDB{tc.err}, logs).ServeHTTP(w, httptest.NewRequest("GET", "/v1/health", nil))
+		New(fakeDB{tc.err}, disabledAuth(t), logs).ServeHTTP(w, httptest.NewRequest("GET", "/v1/health", nil))
 
 		var got apigen.Health
 		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
@@ -72,7 +72,7 @@ func TestHealthMatchesSharedFixtures(t *testing.T) {
 
 func TestErrorsFollowTheContract(t *testing.T) {
 	logs, _, _ := testLogs()
-	h := New(fakeDB{}, logs)
+	h := New(fakeDB{}, disabledAuth(t), logs)
 	want := fixture[apigen.Error](t, "error.not_found.json")
 	for _, tc := range []struct {
 		method, path, code string
@@ -102,7 +102,7 @@ func TestSecretsNeverReachLogs(t *testing.T) {
 	r := httptest.NewRequest("POST", "/i/"+secrets[0]+"?code="+secrets[1], strings.NewReader(secrets[3]))
 	r.Header.Set("Authorization", "Bearer "+secrets[2])
 	r.Header.Set("X-Request-Id", secrets[4])
-	New(fakeDB{}, logs).ServeHTTP(httptest.NewRecorder(), r)
+	New(fakeDB{}, disabledAuth(t), logs).ServeHTTP(httptest.NewRecorder(), r)
 	for _, s := range secrets {
 		if strings.Contains(app.String()+access.String(), s) {
 			t.Errorf("%s leaked into logs", s)
@@ -115,7 +115,7 @@ func TestAccessLogIsSeparate(t *testing.T) {
 	r := httptest.NewRequest("GET", "/v1/health", nil)
 	r.RemoteAddr = "203.0.113.9:51423"
 	r.Header.Set("X-Forwarded-For", "198.51.100.1")
-	New(fakeDB{}, logs).ServeHTTP(httptest.NewRecorder(), r)
+	New(fakeDB{}, disabledAuth(t), logs).ServeHTTP(httptest.NewRecorder(), r)
 	if !strings.Contains(access.String(), "203.0.113.9") || !strings.Contains(access.String(), "51423") {
 		t.Fatal("access log lacks IP and source port")
 	}

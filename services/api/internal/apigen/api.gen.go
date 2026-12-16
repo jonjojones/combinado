@@ -8,7 +8,23 @@ package apigen
 import (
 	"fmt"
 	"net/http"
+	"time"
 )
+
+// Defines values for ChannelKind.
+const (
+	Email ChannelKind = "email"
+)
+
+// Valid indicates whether the value is a known member of the ChannelKind enum.
+func (e ChannelKind) Valid() bool {
+	switch e {
+	case Email:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for DependencyStatus.
 const (
@@ -46,8 +62,38 @@ func (e HealthStatus) Valid() bool {
 	}
 }
 
+// Challenge defines model for Challenge.
+type Challenge struct {
+	ChallengeId      string `json:"challenge_id"`
+	ExpiresInSeconds int    `json:"expires_in_seconds"`
+	ResendInSeconds  int    `json:"resend_in_seconds"`
+}
+
+// ChannelKind defines model for ChannelKind.
+type ChannelKind string
+
+// CreateSessionRequest defines model for CreateSessionRequest.
+type CreateSessionRequest struct {
+	ChallengeId string `json:"challenge_id"`
+
+	// Code Six digits. Never stored or logged.
+	Code string `json:"code"`
+}
+
+// CreatedSession defines model for CreatedSession.
+type CreatedSession struct {
+	Session Session `json:"session"`
+	Token   string  `json:"token"`
+}
+
 // DependencyStatus defines model for DependencyStatus.
 type DependencyStatus string
+
+// EmailChallengeRequest defines model for EmailChallengeRequest.
+type EmailChallengeRequest struct {
+	// Email Never stored or logged by the API.
+	Email string `json:"email"`
+}
 
 // Error defines model for Error.
 type Error struct {
@@ -67,11 +113,39 @@ type Health struct {
 // HealthStatus defines model for HealthStatus.
 type HealthStatus string
 
+// Session defines model for Session.
+type Session struct {
+	AccountId string    `json:"account_id"`
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// VerifiedAt When control of the channel was proved, in UTC to the second.
+	VerifiedAt      time.Time   `json:"verified_at"`
+	VerifiedChannel ChannelKind `json:"verified_channel"`
+}
+
+// CreateEmailChallengeJSONRequestBody defines body for CreateEmailChallenge for application/json ContentType.
+type CreateEmailChallengeJSONRequestBody = EmailChallengeRequest
+
+// CreateSessionJSONRequestBody defines body for CreateSession for application/json ContentType.
+type CreateSessionJSONRequestBody = CreateSessionRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// CreateEmailChallenge Send a one-time code to an email address
+	// (POST /v1/auth/email/challenges)
+	CreateEmailChallenge(w http.ResponseWriter, r *http.Request)
+	// CreateSession Exchange a one-time code for a session, creating the account on first use
+	// (POST /v1/auth/email/sessions)
+	CreateSession(w http.ResponseWriter, r *http.Request)
 	// GetHealth Service and database health
 	// (GET /v1/health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// RevokeSession Sign out by revoking the current session
+	// (DELETE /v1/session)
+	RevokeSession(w http.ResponseWriter, r *http.Request)
+	// GetSession The current session
+	// (GET /v1/session)
+	GetSession(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -83,11 +157,67 @@ type ServerInterfaceWrapper struct {
 
 type MiddlewareFunc func(http.Handler) http.Handler
 
+// CreateEmailChallenge operation middleware
+func (siw *ServerInterfaceWrapper) CreateEmailChallenge(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateEmailChallenge(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateSession operation middleware
+func (siw *ServerInterfaceWrapper) CreateSession(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetHealth operation middleware
 func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RevokeSession operation middleware
+func (siw *ServerInterfaceWrapper) RevokeSession(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RevokeSession(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetSession operation middleware
+func (siw *ServerInterfaceWrapper) GetSession(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSession(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -218,6 +348,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/health", wrapper.GetHealth)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/email/challenges", wrapper.CreateEmailChallenge)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/email/sessions", wrapper.CreateSession)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/session", wrapper.RevokeSession)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/session", wrapper.GetSession)
 
 	return m
 }
