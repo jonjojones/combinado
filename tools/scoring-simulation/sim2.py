@@ -24,7 +24,9 @@ def v2(d,w,minp=4,allow=.15,half=.75,share=.25):
         k=m=0; people=0; con=[]; tot=0; seen=0
         for b,c in cps.items():
             if not w[b]: continue
-            n=c[K]+c[M]+c[C]; unit=2*(1-.5**n)/n
+            n=c[K]+c[M]+(c[C] if half else 0)     # design B (half=0): disputes are not evidence at all
+            if not n: continue
+            unit=2*(1-.5**n)/n
             k+=unit*c[K]; m+=unit*c[M]; tot+=unit*n; seen+=1
             if c[K]+c[M]: people+=1
             if c[C]: con.append(unit*c[C])
