@@ -30,7 +30,7 @@ These are the current product and technical decisions. If a task conflicts with 
 - Record who accepted which exact version and when. Do not silently interpret a draft, invitation, view, or phone verification as acceptance or legal identity verification.
 - Agreement and acceptance history must be append-only at the application level. Do not describe a hash, audit log, or generated document as “tamper-proof” or legally enforceable by itself.
 - Record payment evidence and confirmations only. Do not custody, transfer, guarantee, intermediate, or lend money unless the product owner obtains legal advice and explicitly changes the scope.
-- Do not implement or collect data for the proposed reputation score until the owner approves `docs/SCORING.md` and counsel has reviewed it.
+- The reputation score follows design B in `docs/SCORING.md` (owner approved 2026-12-16): disputes, declines, blocks, and reports never count, and it is never public by default. It may be built behind a feature flag that is off by default and tested on synthetic data. Do not collect signals for it or compute it on real user data until counsel has signed off in writing.
 - Never create public debtor lists, credit scores, or default public ratings.
 - AI output is a proposal only. A person must review and explicitly approve every term; AI must never accept or amend an agreement on anyone's behalf.
 
