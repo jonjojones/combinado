@@ -19,7 +19,7 @@ Possible positioning from the supplied brief: “A palavra continua tendo valor.
 
 ## Initial users and use cases
 
-1. **Anyone making an everyday agreement with someone else:** favors, tasks, jobs, shared responsibilities, borrowed items, events, shared costs, or anything else two people agree on.
+1. **Any adult (18+) making an everyday agreement with someone else:** favors, tasks, jobs, shared responsibilities, borrowed items, events, shared costs, or anything else two people agree on.
 2. **Invitees:** review and respond to an agreement through a mobile web link, without paying or installing an app.
 
 Owner decision (2026-12-16): the product is social agreements between any people. It is not a lending or borrowing app, moves no money, and does not separate individual from professional use. Demand remains a hypothesis, not independently validated.
@@ -71,7 +71,7 @@ Owner decision (2026-12-16): subscriptions, documentation, and other professiona
 
 ## Open decision: reputation
 
-The owner has expressed interest in a form of social scoring. Its design is undecided and under legal and product review. Until the owner decides, the existing prohibitions on public trust scores, credit scores, debtor lists, and default public ratings apply.
+The owner wants a proprietary reputation score. The [proposed design](SCORING.md) awaits owner approval and legal review. Until the owner decides, the existing prohibitions on public trust scores, credit scores, debtor lists, and default public ratings apply.
 
 ## Validation hypotheses
 
