@@ -58,3 +58,4 @@ These are the current product and technical decisions. If a task conflicts with 
 - The GitHub repository is `jonjojones/combinado`. Keep it private.
 - Push after every commit and after every merge (standing authorization from the project owner, 2026-12-16).
 - A branch may be deleted, locally and on GitHub, once it is merged into `main` and that merge is pushed. Do not delete unmerged work.
+- Whenever a milestone produces a working prototype, start a background agent to record a short demo video of what really works, saved under `demos/` (standing request from the project owner, 2026-12-16). Never mock screens in it.
