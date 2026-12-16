@@ -47,3 +47,6 @@ These are the current product and technical decisions. If a task conflicts with 
 - Add focused tests for new behavior, including authorization and agreement-version acceptance rules. Run the smallest relevant test suite, then report commands and results.
 - Do not commit credentials, real customer data, or local environment files. Provide `.env.example` with placeholders instead.
 - After completing and validating a requested unit of work, create a focused git commit as requested by the project owner. Do not rewrite existing history.
+- The GitHub repository is `jonjojones/combinado`. Keep it private.
+- Push after every commit and after every merge (standing authorization from the project owner, 2026-12-16).
+- A branch may be deleted, locally and on GitHub, once it is merged into `main` and that merge is pushed. Do not delete unmerged work.
