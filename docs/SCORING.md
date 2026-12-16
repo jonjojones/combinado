@@ -2,6 +2,8 @@
 
 **Status:** design B approved by the owner on 2026-12-16. It may be built behind a feature flag that is off by default. It has not been reviewed by counsel and must not run on real user data until it is. Evidence is from synthetic data only.
 
+**Correction, 2026-12-16:** when B was approved, the reference code counted disputes in the per-person weight, so a dispute could move or erase a score, contrary to this document and to what the owner was told. The code is fixed, `test_invariant.py` guards it, and the numbers below come from the corrected code.
+
 ## What it measures
 
 The probability that a person does what they explicitly agreed to do, with uncertainty. It does not measure character, wealth, or creditworthiness.
@@ -16,7 +18,7 @@ The probability that a person does what they explicitly agreed to do, with uncer
 6. **Minimum evidence.** Below 3 established counterparties or 2 units of evidence the state is "em formação", never a low score.
 7. **Disclosure.** The owner sees the number, its reasons, and a correction path. They may share only a positive tier by revocable link. No tier, not opted in, and not shared look identical to everyone else. No search, ranking, or way to request someone's score.
 
-Never use amounts, money punctuality, demographics, location, contacts, agreement text, AI inference, or subscription status.
+Never use promises to pay money (kept or missed), amounts, money punctuality, demographics, location, contacts, agreement text, AI inference, or subscription status.
 
 ## Designs compared
 
@@ -25,9 +27,9 @@ Never use amounts, money punctuality, demographics, location, contacts, agreemen
 | Metric | A: disputes can count | **B: disputes never count (approved)** | C: positive facts only |
 |---|---|---|---|
 | Rank correlation with true reliability | 0.63 | **0.61** | 0.14 |
-| Unreliable people in top-30% tier | 3.4% | **4.0%** | 12.5% |
+| Unreliable people in top-30% tier | 3.4% | **4.4%** | 12.5% |
 | Percentile points lost to 5 false accusers | 45.2 | **0.0** | 0.0 |
-| Mean percentile of unreliable serial disputers | 45 | **58** | 42 |
+| Mean percentile of unreliable serial disputers | 45 | **61** | 42 |
 
 ## Attacks
 
@@ -54,16 +56,18 @@ Measured with design B on the same runs (column `B` of `sim2.py`).
 
 ## Legal gate
 
-The legal research considered a private, positive-only record lawful with conditions and advised against scores, percentages, and collecting signals for a future score. B goes beyond that advice because confirmed misses affect it. Before any computation on real data it requires:
+The legal research considered a private, positive-only record lawful with conditions and advised against scores, percentages, and collecting signals for a future score. B goes beyond that advice because confirmed misses affect it. Before any computation on real data, including a shadow test, it requires:
 
 - counsel's written opinion on LGPD arts. 6, 7, 18, 20, CDC art. 43, and Cadastro Positivo;
 - an impact report (RIPD), separate opt-in, explanation, correction, and human review;
 - terms forbidding use for credit, employment, housing, or insurance decisions;
-- a shadow evaluation with consenting beta users and preset accuracy and fairness thresholds;
-- the owner's approval to switch it on.
+- the owner's approval of a shadow test.
+
+Before it is switched on it also requires a shadow evaluation with consenting beta users, preset accuracy and fairness thresholds, and the owner's approval to switch it on.
 
 ## Reproduce
 
-    python3 tools/scoring-simulation/sim.py   # first iteration
+    python3 tools/scoring-simulation/test_invariant.py   # must pass: disputes never move B
+    python3 tools/scoring-simulation/sim.py   # first iteration, superseded; not design B
     python3 tools/scoring-simulation/sim2.py  # attacks
     python3 tools/scoring-simulation/sim3.py  # design comparison
