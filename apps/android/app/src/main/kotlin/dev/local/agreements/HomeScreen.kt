@@ -45,7 +45,7 @@ fun AppTheme(content: @Composable () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(title: String, copy: Copy, state: HealthState, onRetry: () -> Unit) {
+fun HomeScreen(title: String, copy: Copy, state: HealthState, onRetry: () -> Unit, account: @Composable () -> Unit) {
     Scaffold(topBar = { LargeTopAppBar(title = { Text(title) }) }) { padding ->
         Column(
             modifier = Modifier
@@ -55,6 +55,7 @@ fun HomeScreen(title: String, copy: Copy, state: HealthState, onRetry: () -> Uni
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Text(copy.text(Copy.Key.Tagline), style = MaterialTheme.typography.bodyLarge)
+            account()
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(

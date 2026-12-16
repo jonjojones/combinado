@@ -15,6 +15,10 @@ security: []
 tags:
   - name: system
     description: Service health
+  - name: auth
+    description: >
+      Account access by proving control of a channel. This is not identity verification.
+      Responses are the same whether or not an account exists.
 paths:
   /v1/health:
     get:
@@ -38,7 +42,102 @@ paths:
           $ref: "#/components/responses/Error"
         "500":
           $ref: "#/components/responses/Error"
+  /v1/auth/email/challenges:
+    post:
+      tags: [auth]
+      operationId: createEmailChallenge
+      summary: Send a one-time code to an email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailChallengeRequest"
+      responses:
+        "202":
+          description: A code was sent, whether or not an account exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+        "400":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /v1/auth/email/sessions:
+    post:
+      tags: [auth]
+      operationId: createSession
+      summary: Exchange a one-time code for a session, creating the account on first use
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Signed in. The token is returned only here.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedSession"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /v1/session:
+    get:
+      tags: [auth]
+      operationId: getSession
+      summary: The current session
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The session is valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [auth]
+      operationId: revokeSession
+      summary: Sign out by revoking the current session
+      security:
+        - bearer: []
+      responses:
+        "204":
+          description: The session is revoked
+        "401":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
   responses:
     Error:
       description: An error that reveals no internal or personal data
@@ -47,6 +146,63 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    EmailChallengeRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email:
+          type: string
+          description: Never stored or logged by the API.
+    Challenge:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, expires_in_seconds, resend_in_seconds]
+      properties:
+        challenge_id:
+          type: string
+        expires_in_seconds:
+          type: integer
+        resend_in_seconds:
+          type: integer
+    CreateSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, code]
+      properties:
+        challenge_id:
+          type: string
+        code:
+          type: string
+          description: Six digits. Never stored or logged.
+    CreatedSession:
+      type: object
+      additionalProperties: false
+      required: [token, session]
+      properties:
+        token:
+          type: string
+        session:
+          $ref: "#/components/schemas/Session"
+    Session:
+      type: object
+      additionalProperties: false
+      required: [account_id, verified_channel, verified_at, expires_at]
+      properties:
+        account_id:
+          type: string
+        verified_channel:
+          $ref: "#/components/schemas/ChannelKind"
+        verified_at:
+          type: string
+          format: date-time
+          description: When control of the channel was proved, in UTC to the second.
+        expires_at:
+          type: string
+          format: date-time
+    ChannelKind:
+      type: string
+      enum: [email]
     Health:
       type: object
       additionalProperties: false

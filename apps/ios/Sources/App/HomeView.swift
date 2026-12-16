@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     let title: String
     @State var model: HealthModel
+    @State var auth: AuthModel
 
     var body: some View {
         NavigationStack {
@@ -10,14 +11,22 @@ struct HomeView: View {
                 Section {
                     Text(Copy.text(.tagline))
                 }
+                AccountSection(model: auth)
                 Section(Copy.text(.healthTitle)) {
                     status
                 }
             }
             .navigationTitle(title)
-            .refreshable { await model.refresh() }
-            .task { await model.refresh() }
+            .refreshable { await refresh() }
+            .task { await refresh() }
+            .sheet(isPresented: $auth.showingSignIn) { SignInView(model: auth) }
         }
+    }
+
+    private func refresh() async {
+        async let health: Void = model.refresh()
+        async let account: Void = auth.refresh()
+        _ = await (health, account)
     }
 
     @ViewBuilder

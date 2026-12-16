@@ -8,7 +8,7 @@ DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements?
 export DATABASE_URL
 TEST_DATABASE_URL ?= postgres://agreements:local-dev-only@127.0.0.1:55432/agreements_test?sslmode=disable
 
-.PHONY: help db db-stop db-test-create db-test migrate migrate-status api api-generate api-check score-check web web-check ios-generate ios-project ios-check ios-live-test android-check android-live-test
+.PHONY: help db db-stop db-test-create db-test migrate migrate-status api api-generate api-check score-check api-dev web web-check ios-generate ios-project ios-check ios-live-test android-check android-live-test
 
 JAVA_HOME ?= /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 ANDROID_HOME ?= $(HOME)/Library/Android/sdk
@@ -39,8 +39,16 @@ migrate: ## Apply migrations
 migrate-status: ## Show migration status
 	cd services/api && go run ./cmd/migrate status
 
-api: ## Run the API on 127.0.0.1:18080
-	cd services/api && go run ./cmd/api
+api: ## Run the API on 127.0.0.1:18080 (no sign-in provider)
+	cd services/api && DEV_SIGN_IN_CODE= go run ./cmd/api
+
+# Local placeholders, like the database password. The adapter exists only with the devauth tag,
+# listens only on loopback and accepts only reserved test domains such as example.com.
+DEV_AUTH_KEY ?= bG9jYWwtZGV2LW9ubHktYXV0aC1rZXktbm90LXNlY3JldA==
+DEV_SIGN_IN_CODE ?= 246810
+
+api-dev: ## Run the API with local test sign-in (test domains only; code 246810)
+	cd services/api && AUTH_KEY='$(DEV_AUTH_KEY)' DEV_SIGN_IN_CODE='$(DEV_SIGN_IN_CODE)' go run -tags devauth ./cmd/api
 
 api-generate: ## Regenerate Go code from api/openapi.yaml
 	cd services/api && go generate ./internal/apigen
@@ -51,11 +59,13 @@ api-check: ## Format, generated-code drift, vet, test and build for the API
 		test "$$before" = "$$(cksum < internal/apigen/api.gen.go)" || { echo "generated code was stale"; exit 1; }
 	cd services/api && go vet ./...
 	cd services/api && go test -race ./...
+	cd services/api && go vet -tags devauth ./...
+	cd services/api && go test -race -tags devauth ./internal/signin
 	cd services/api && go build ./...
 
 web: ## Build and run the web/PWA client on 127.0.0.1:3000
 	pnpm --filter @agreements/web build
-	pnpm --filter @agreements/web start
+	WEB_INSECURE_LOCAL_COOKIE=1 pnpm --filter @agreements/web start
 
 web-check: ## Generated-client drift, types, lint, tests and build for web
 	@before=$$(cksum < packages/api-client/src/api.gen.ts) && pnpm generate && \
@@ -73,13 +83,13 @@ ios-check: ios-generate ios-project ## Generated-client drift, build and unit te
 	git diff --exit-code -- apps/ios/Sources/Generated
 	$(IOS_XCODEBUILD) -scheme Agreements test
 
-ios-live-test: ios-project ## iOS end-to-end test (needs: make db migrate api)
+ios-live-test: ios-project ## iOS end-to-end tests (needs: make db migrate api-dev)
 	$(IOS_XCODEBUILD) -scheme AgreementsLive test
 
 android-check: ## Build, unit tests, lint and minified release build for Android
 	$(ANDROID_GRADLE) :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 
-android-live-test: ## Android end-to-end test on an emulator (needs: make db migrate api)
+android-live-test: ## Android end-to-end tests on an emulator (needs: make db migrate api-dev)
 	$(ANDROID_GRADLE) :app:connectedDebugAndroidTest
 
 score-check: ## Score design B invariant: disputes never move a score

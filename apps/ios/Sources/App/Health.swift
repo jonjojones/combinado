@@ -18,7 +18,7 @@ struct APIHealthChecker: HealthChecking {
     private let client: Client
 
     init(baseURL: URL, transport: (any ClientTransport)? = nil) {
-        client = Client(serverURL: baseURL, transport: transport ?? Self.privateTransport())
+        client = Client(serverURL: baseURL, transport: transport ?? privateTransport())
     }
 
     func check() async -> HealthState {
@@ -40,15 +40,15 @@ struct APIHealthChecker: HealthChecking {
         case .degraded: .degraded(version: body.version)
         }
     }
+}
 
-    /// No disk cache and no cookies.
-    private static func privateTransport() -> any ClientTransport {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.urlCache = nil
-        configuration.httpCookieStorage = nil
-        configuration.timeoutIntervalForRequest = 5
-        return URLSessionTransport(configuration: .init(session: URLSession(configuration: configuration)))
-    }
+/// No disk cache and no cookies.
+func privateTransport() -> any ClientTransport {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.urlCache = nil
+    configuration.httpCookieStorage = nil
+    configuration.timeoutIntervalForRequest = 5
+    return URLSessionTransport(configuration: .init(session: URLSession(configuration: configuration)))
 }
 
 @MainActor

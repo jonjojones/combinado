@@ -6,6 +6,43 @@
  *
  * OpenAPI spec version: 0.1.0
  */
+export interface EmailChallengeRequest {
+  /** Never stored or logged by the API. */
+  email: string;
+}
+
+export interface Challenge {
+  challenge_id: string;
+  expires_in_seconds: number;
+  resend_in_seconds: number;
+}
+
+export interface CreateSessionRequest {
+  challenge_id: string;
+  /** Six digits. Never stored or logged. */
+  code: string;
+}
+
+export type ChannelKind = typeof ChannelKind[keyof typeof ChannelKind];
+
+
+export const ChannelKind = {
+  email: 'email',
+} as const;
+
+export interface Session {
+  account_id: string;
+  verified_channel: ChannelKind;
+  /** When control of the channel was proved, in UTC to the second. */
+  verified_at: string;
+  expires_at: string;
+}
+
+export interface CreatedSession {
+  token: string;
+  session: Session;
+}
+
 export type HealthStatus = typeof HealthStatus[keyof typeof HealthStatus];
 
 
@@ -39,6 +76,32 @@ export interface Error {
  * An error that reveals no internal or personal data
  */
 export type ErrorResponse = Error;
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
 
 export type getHealthResponse200 = {
   data: Health
@@ -96,4 +159,260 @@ export const getHealth = async ( options?: RequestInit): Promise<getHealthRespon
 
   const data: getHealthResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getHealthResponse
+}
+
+
+
+export type createEmailChallengeResponse202 = {
+  data: Challenge
+  status: 202
+}
+
+export type createEmailChallengeResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type createEmailChallengeResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type createEmailChallengeResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type createEmailChallengeResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type createEmailChallengeResponse503 = {
+  data: ErrorResponse
+  status: 503
+}
+
+export type createEmailChallengeResponseSuccess = (createEmailChallengeResponse202) & {
+  headers: Headers;
+};
+export type createEmailChallengeResponseError = (createEmailChallengeResponse400 | createEmailChallengeResponse405 | createEmailChallengeResponse429 | createEmailChallengeResponse500 | createEmailChallengeResponse503) & {
+  headers: Headers;
+};
+
+export type createEmailChallengeResponse = (createEmailChallengeResponseSuccess | createEmailChallengeResponseError)
+
+export const getCreateEmailChallengeUrl = () => {
+
+
+
+
+  return `/v1/auth/email/challenges`
+}
+
+/**
+ * @summary Send a one-time code to an email address
+ */
+export const createEmailChallenge = async (emailChallengeRequest: EmailChallengeRequest, options?: RequestInit): Promise<createEmailChallengeResponse> => {
+
+  const res = await fetch(getCreateEmailChallengeUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', emailChallengeRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: createEmailChallengeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as createEmailChallengeResponse
+}
+
+
+
+export type createSessionResponse201 = {
+  data: CreatedSession
+  status: 201
+}
+
+export type createSessionResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type createSessionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type createSessionResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type createSessionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type createSessionResponse503 = {
+  data: ErrorResponse
+  status: 503
+}
+
+export type createSessionResponseSuccess = (createSessionResponse201) & {
+  headers: Headers;
+};
+export type createSessionResponseError = (createSessionResponse400 | createSessionResponse401 | createSessionResponse405 | createSessionResponse500 | createSessionResponse503) & {
+  headers: Headers;
+};
+
+export type createSessionResponse = (createSessionResponseSuccess | createSessionResponseError)
+
+export const getCreateSessionUrl = () => {
+
+
+
+
+  return `/v1/auth/email/sessions`
+}
+
+/**
+ * @summary Exchange a one-time code for a session, creating the account on first use
+ */
+export const createSession = async (createSessionRequest: CreateSessionRequest, options?: RequestInit): Promise<createSessionResponse> => {
+
+  const res = await fetch(getCreateSessionUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', createSessionRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: createSessionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as createSessionResponse
+}
+
+
+
+export type getSessionResponse200 = {
+  data: Session
+  status: 200
+}
+
+export type getSessionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type getSessionResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type getSessionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type getSessionResponseSuccess = (getSessionResponse200) & {
+  headers: Headers;
+};
+export type getSessionResponseError = (getSessionResponse401 | getSessionResponse405 | getSessionResponse500) & {
+  headers: Headers;
+};
+
+export type getSessionResponse = (getSessionResponseSuccess | getSessionResponseError)
+
+export const getGetSessionUrl = () => {
+
+
+
+
+  return `/v1/session`
+}
+
+/**
+ * @summary The current session
+ */
+export const getSession = async ( options?: RequestInit): Promise<getSessionResponse> => {
+
+  const res = await fetch(getGetSessionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getSessionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getSessionResponse
+}
+
+
+
+export type revokeSessionResponse204 = {
+  data: void
+  status: 204
+}
+
+export type revokeSessionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type revokeSessionResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type revokeSessionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type revokeSessionResponseSuccess = (revokeSessionResponse204) & {
+  headers: Headers;
+};
+export type revokeSessionResponseError = (revokeSessionResponse401 | revokeSessionResponse405 | revokeSessionResponse500) & {
+  headers: Headers;
+};
+
+export type revokeSessionResponse = (revokeSessionResponseSuccess | revokeSessionResponseError)
+
+export const getRevokeSessionUrl = () => {
+
+
+
+
+  return `/v1/session`
+}
+
+/**
+ * @summary Sign out by revoking the current session
+ */
+export const revokeSession = async ( options?: RequestInit): Promise<revokeSessionResponse> => {
+
+  const res = await fetch(getRevokeSessionUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: revokeSessionResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as revokeSessionResponse
 }

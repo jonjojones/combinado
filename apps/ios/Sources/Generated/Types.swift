@@ -8,6 +8,26 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/health`.
     /// - Remark: Generated from `#/paths//v1/health/get(getHealth)`.
     func getHealth(_ input: Operations.GetHealth.Input) async throws -> Operations.GetHealth.Output
+    /// Send a one-time code to an email address
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email/challenges`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/challenges/post(createEmailChallenge)`.
+    func createEmailChallenge(_ input: Operations.CreateEmailChallenge.Input) async throws -> Operations.CreateEmailChallenge.Output
+    /// Exchange a one-time code for a session, creating the account on first use
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email/sessions`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/sessions/post(createSession)`.
+    func createSession(_ input: Operations.CreateSession.Input) async throws -> Operations.CreateSession.Output
+    /// The current session
+    ///
+    /// - Remark: HTTP `GET /v1/session`.
+    /// - Remark: Generated from `#/paths//v1/session/get(getSession)`.
+    func getSession(_ input: Operations.GetSession.Input) async throws -> Operations.GetSession.Output
+    /// Sign out by revoking the current session
+    ///
+    /// - Remark: HTTP `DELETE /v1/session`.
+    /// - Remark: Generated from `#/paths//v1/session/delete(revokeSession)`.
+    func revokeSession(_ input: Operations.RevokeSession.Input) async throws -> Operations.RevokeSession.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -18,6 +38,46 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/health/get(getHealth)`.
     internal func getHealth(headers: Operations.GetHealth.Input.Headers = .init()) async throws -> Operations.GetHealth.Output {
         try await getHealth(Operations.GetHealth.Input(headers: headers))
+    }
+    /// Send a one-time code to an email address
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email/challenges`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/challenges/post(createEmailChallenge)`.
+    internal func createEmailChallenge(
+        headers: Operations.CreateEmailChallenge.Input.Headers = .init(),
+        body: Operations.CreateEmailChallenge.Input.Body
+    ) async throws -> Operations.CreateEmailChallenge.Output {
+        try await createEmailChallenge(Operations.CreateEmailChallenge.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Exchange a one-time code for a session, creating the account on first use
+    ///
+    /// - Remark: HTTP `POST /v1/auth/email/sessions`.
+    /// - Remark: Generated from `#/paths//v1/auth/email/sessions/post(createSession)`.
+    internal func createSession(
+        headers: Operations.CreateSession.Input.Headers = .init(),
+        body: Operations.CreateSession.Input.Body
+    ) async throws -> Operations.CreateSession.Output {
+        try await createSession(Operations.CreateSession.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// The current session
+    ///
+    /// - Remark: HTTP `GET /v1/session`.
+    /// - Remark: Generated from `#/paths//v1/session/get(getSession)`.
+    internal func getSession(headers: Operations.GetSession.Input.Headers = .init()) async throws -> Operations.GetSession.Output {
+        try await getSession(Operations.GetSession.Input(headers: headers))
+    }
+    /// Sign out by revoking the current session
+    ///
+    /// - Remark: HTTP `DELETE /v1/session`.
+    /// - Remark: Generated from `#/paths//v1/session/delete(revokeSession)`.
+    internal func revokeSession(headers: Operations.RevokeSession.Input.Headers = .init()) async throws -> Operations.RevokeSession.Output {
+        try await revokeSession(Operations.RevokeSession.Input(headers: headers))
     }
 }
 

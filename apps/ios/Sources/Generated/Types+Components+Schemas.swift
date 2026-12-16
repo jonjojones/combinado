@@ -4,6 +4,226 @@ import Foundation
 extension Components {
     /// Types generated from the `#/components/schemas` section of the OpenAPI document.
     internal enum Schemas {
+        /// - Remark: Generated from `#/components/schemas/EmailChallengeRequest`.
+        internal struct EmailChallengeRequest: Codable, Hashable, Sendable {
+            /// Never stored or logged by the API.
+            ///
+            /// - Remark: Generated from `#/components/schemas/EmailChallengeRequest/email`.
+            internal var email: Swift.String
+            /// Creates a new `EmailChallengeRequest`.
+            ///
+            /// - Parameters:
+            ///   - email: Never stored or logged by the API.
+            internal init(email: Swift.String) {
+                self.email = email
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case email
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.email = try container.decode(
+                    Swift.String.self,
+                    forKey: .email
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "email"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Challenge`.
+        internal struct Challenge: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Challenge/challenge_id`.
+            internal var challengeId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Challenge/expires_in_seconds`.
+            internal var expiresInSeconds: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/Challenge/resend_in_seconds`.
+            internal var resendInSeconds: Swift.Int
+            /// Creates a new `Challenge`.
+            ///
+            /// - Parameters:
+            ///   - challengeId:
+            ///   - expiresInSeconds:
+            ///   - resendInSeconds:
+            internal init(
+                challengeId: Swift.String,
+                expiresInSeconds: Swift.Int,
+                resendInSeconds: Swift.Int
+            ) {
+                self.challengeId = challengeId
+                self.expiresInSeconds = expiresInSeconds
+                self.resendInSeconds = resendInSeconds
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case challengeId = "challenge_id"
+                case expiresInSeconds = "expires_in_seconds"
+                case resendInSeconds = "resend_in_seconds"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.challengeId = try container.decode(
+                    Swift.String.self,
+                    forKey: .challengeId
+                )
+                self.expiresInSeconds = try container.decode(
+                    Swift.Int.self,
+                    forKey: .expiresInSeconds
+                )
+                self.resendInSeconds = try container.decode(
+                    Swift.Int.self,
+                    forKey: .resendInSeconds
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "challenge_id",
+                    "expires_in_seconds",
+                    "resend_in_seconds"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CreateSessionRequest`.
+        internal struct CreateSessionRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CreateSessionRequest/challenge_id`.
+            internal var challengeId: Swift.String
+            /// Six digits. Never stored or logged.
+            ///
+            /// - Remark: Generated from `#/components/schemas/CreateSessionRequest/code`.
+            internal var code: Swift.String
+            /// Creates a new `CreateSessionRequest`.
+            ///
+            /// - Parameters:
+            ///   - challengeId:
+            ///   - code: Six digits. Never stored or logged.
+            internal init(
+                challengeId: Swift.String,
+                code: Swift.String
+            ) {
+                self.challengeId = challengeId
+                self.code = code
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case challengeId = "challenge_id"
+                case code
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.challengeId = try container.decode(
+                    Swift.String.self,
+                    forKey: .challengeId
+                )
+                self.code = try container.decode(
+                    Swift.String.self,
+                    forKey: .code
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "challenge_id",
+                    "code"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CreatedSession`.
+        internal struct CreatedSession: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CreatedSession/token`.
+            internal var token: Swift.String
+            /// - Remark: Generated from `#/components/schemas/CreatedSession/session`.
+            internal var session: Components.Schemas.Session
+            /// Creates a new `CreatedSession`.
+            ///
+            /// - Parameters:
+            ///   - token:
+            ///   - session:
+            internal init(
+                token: Swift.String,
+                session: Components.Schemas.Session
+            ) {
+                self.token = token
+                self.session = session
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case token
+                case session
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.token = try container.decode(
+                    Swift.String.self,
+                    forKey: .token
+                )
+                self.session = try container.decode(
+                    Components.Schemas.Session.self,
+                    forKey: .session
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "token",
+                    "session"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Session`.
+        internal struct Session: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Session/account_id`.
+            internal var accountId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Session/verified_channel`.
+            internal var verifiedChannel: Components.Schemas.ChannelKind
+            /// When control of the channel was proved, in UTC to the second.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Session/verified_at`.
+            internal var verifiedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/Session/expires_at`.
+            internal var expiresAt: Foundation.Date
+            /// Creates a new `Session`.
+            ///
+            /// - Parameters:
+            ///   - accountId:
+            ///   - verifiedChannel:
+            ///   - verifiedAt: When control of the channel was proved, in UTC to the second.
+            ///   - expiresAt:
+            internal init(
+                accountId: Swift.String,
+                verifiedChannel: Components.Schemas.ChannelKind,
+                verifiedAt: Foundation.Date,
+                expiresAt: Foundation.Date
+            ) {
+                self.accountId = accountId
+                self.verifiedChannel = verifiedChannel
+                self.verifiedAt = verifiedAt
+                self.expiresAt = expiresAt
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case accountId = "account_id"
+                case verifiedChannel = "verified_channel"
+                case verifiedAt = "verified_at"
+                case expiresAt = "expires_at"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.accountId = try container.decode(
+                    Swift.String.self,
+                    forKey: .accountId
+                )
+                self.verifiedChannel = try container.decode(
+                    Components.Schemas.ChannelKind.self,
+                    forKey: .verifiedChannel
+                )
+                self.verifiedAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .verifiedAt
+                )
+                self.expiresAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .expiresAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "account_id",
+                    "verified_channel",
+                    "verified_at",
+                    "expires_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ChannelKind`.
+        internal enum ChannelKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case email = "email"
+        }
         /// - Remark: Generated from `#/components/schemas/Health`.
         internal struct Health: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/Health/status`.

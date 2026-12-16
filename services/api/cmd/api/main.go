@@ -11,9 +11,11 @@ import (
 	"syscall"
 	"time"
 
+	"agreements/api/internal/account"
 	"agreements/api/internal/config"
 	"agreements/api/internal/httpapi"
 	"agreements/api/internal/postgres"
+	"agreements/api/internal/signin"
 )
 
 func main() {
@@ -38,9 +40,21 @@ func run(app *slog.Logger) error {
 	}
 	defer pool.Close()
 
+	provider, err := signin.Provider(cfg)
+	if err != nil {
+		return err
+	}
+	accounts, err := account.NewService(postgres.NewAccounts(pool), provider, cfg.AuthKeyID, cfg.AuthKey)
+	if err != nil {
+		return err
+	}
+	if provider == nil {
+		app.Warn("sign-in is unavailable: no provider in this build")
+	}
+
 	srv := &http.Server{
 		Addr: cfg.Addr,
-		Handler: httpapi.New(pool, httpapi.Logs{
+		Handler: httpapi.New(pool, accounts, httpapi.Logs{
 			App: app,
 			// A separate stream, so it can have its own storage and retention.
 			Access: slog.New(slog.NewJSONHandler(os.Stderr, nil)),
