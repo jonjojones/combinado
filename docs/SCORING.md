@@ -1,6 +1,6 @@
-# Reputation score: design proposal
+# Reputation score: design B
 
-**Status:** proposal, 2026-12-16. The owner wants a proprietary score. This design is not approved, has not been reviewed by counsel, and must not be implemented yet. Evidence is from synthetic data only.
+**Status:** design B approved by the owner on 2026-12-16. It may be built behind a feature flag that is off by default. It has not been reviewed by counsel and must not run on real user data until it is. Evidence is from synthetic data only.
 
 ## What it measures
 
@@ -22,7 +22,7 @@ Never use amounts, money punctuality, demographics, location, contacts, agreemen
 
 100 synthetic runs of 2,400 honest users, seeds 100-199. The maximum achievable rank correlation with this amount of data was about 0.67.
 
-| Metric | A: disputes can count | **B: disputes never count (proposed)** | C: positive facts only |
+| Metric | A: disputes can count | **B: disputes never count (approved)** | C: positive facts only |
 |---|---|---|---|
 | Rank correlation with true reliability | 0.63 | **0.61** | 0.14 |
 | Unreliable people in top-30% tier | 3.4% | **4.0%** | 12.5% |
@@ -31,7 +31,7 @@ Never use amounts, money punctuality, demographics, location, contacts, agreemen
 
 ## Attacks
 
-Measured with design A on the same runs. A and B share the graph and saturation defenses.
+Measured with design B on the same runs (column `B` of `sim2.py`).
 
 | Attack | Plain percentage: reaches top 20% | Layered: reaches top 20% |
 |---|---|---|
@@ -60,7 +60,7 @@ The legal research considered a private, positive-only record lawful with condit
 - an impact report (RIPD), separate opt-in, explanation, correction, and human review;
 - terms forbidding use for credit, employment, housing, or insurance decisions;
 - a shadow evaluation with consenting beta users and preset accuracy and fairness thresholds;
-- the owner's approval of this design.
+- the owner's approval to switch it on.
 
 ## Reproduce
 

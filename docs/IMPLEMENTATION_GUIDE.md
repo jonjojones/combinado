@@ -93,6 +93,17 @@ Acceptance:
 - AI cannot accept, sign, amend, or send an agreement autonomously.
 - Tests cover malformed responses, uncertainty, missing terms, provider failure, and prompt/version traceability.
 
+## Stage 6 — Reputation score (behind a flag, after Stage 4)
+
+**Deliver:** design B from [SCORING.md](SCORING.md) in the API, with owner-only and share-by-link views on web, iOS, and Android.
+
+Acceptance:
+
+- The flag is off by default; with it off, no score signals are collected or computed.
+- Tests prove that declines, disputes, blocks, reports, agreed cancellations, silence, amounts, and subscription status cannot change a score.
+- The attack suite in `tools/scoring-simulation` passes against the production implementation, with known failures documented.
+- Switching it on for real users requires counsel's written sign-off and the owner's approval.
+
 ## Release readiness gate
 
 Before public release, owners must resolve:

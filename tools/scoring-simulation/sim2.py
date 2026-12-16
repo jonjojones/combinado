@@ -55,7 +55,7 @@ def run(runs,per_group,k):
         truth=defaultdict(Counter)
         for a,b,o in ev:
             if a<N: truth[a][K if o==K else M]+=1
-        for name,f,wt in (('plain %',naive,w1),('v1',layered,w1),('v2',v2,w)):
+        for name,f,wt in (('plain %',naive,w1),('v1',layered,w1),('A',v2,w),('B',lambda d,w:v2(d,w,half=0),w)):
             s=f(d,wt); h=[i for i in range(N) if i in s]; top=sorted(s[i] for i in h)[int(.8*len(h))]
             def put(m,v): R[name,m].append(v)
             put('accuracy (rank correlation)',rho([s[i] for i in h],[p[i] for i in h]))
@@ -70,7 +70,7 @@ def run(runs,per_group,k):
             put('reliable (p>.9): mean',st.mean(s[i] for i in h if p[i]>.9))
             for j in lies:
                 s2=f(hit[j],wt); put(f'damage from {j} false accuser(s)',st.mean(s[i]-s2[i] for i in vic if i in s and i in s2))
-    ms=('plain %','v1','v2')
+    ms=('plain %','v1','A','B')
     print(f"{'runs '+str(runs)+' seeds/group='+str(per_group)+' k='+str(k):62}"+''.join(f'{m:>10}' for m in ms))
     for key in dict.fromkeys(k for _,k in R): print(f'{key:62}'+''.join(f'{st.mean(R[m,key]):10.2f}' for m in ms))
     print()

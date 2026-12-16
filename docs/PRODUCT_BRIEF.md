@@ -69,9 +69,9 @@ Owner decision (2026-12-16): the product is social agreements between any people
 
 Owner decision (2026-12-16): subscriptions, documentation, and other professional tools. Invitees can always review and respond for free. Prices, plan contents, and billing providers are not yet decided.
 
-## Open decision: reputation
+## Reputation score
 
-The owner wants a proprietary reputation score. The [proposed design](SCORING.md) awaits owner approval and legal review. Until the owner decides, the existing prohibitions on public trust scores, credit scores, debtor lists, and default public ratings apply.
+The owner wants a proprietary reputation score. [Design B](SCORING.md) is approved and awaits legal review before any use on real data. The prohibitions on public trust scores, credit scores, debtor lists, and default public ratings still apply.
 
 ## Validation hypotheses
 
