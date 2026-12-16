@@ -36,3 +36,6 @@ GoogleService-Info.plist
 
 # Go
 services/api/bin/
+
+# demo videos are kept locally
+demos/*.mp4
