@@ -64,6 +64,9 @@ Name, bundle ID and API URL live in `apps/ios/Config`.
 
 `make` alone lists every command.
 
+CI runs the API and web checks on every push. The iOS workflow is started by hand, because macOS
+minutes are expensive and paid CI is not approved.
+
 ## Troubleshooting
 
 `go mod tidy` fails with "go.mod file not found" if a stray `go.mod` sits in the GOPATH root
