@@ -8,6 +8,8 @@ Before changing code or product behavior, read:
 2. [Architecture](docs/ARCHITECTURE.md)
 3. [Implementation guide](docs/IMPLEMENTATION_GUIDE.md)
 4. [Research notes](docs/RESEARCH.md) for legal, privacy, and platform constraints
+5. [Owner decisions](docs/DECISIONS.md), which take precedence where the documents above are less specific
+6. [Score design](docs/SCORING.md) before any work touching reputation
 
 These are the current product and technical decisions. If a task conflicts with them, explain the conflict and ask the project owner before expanding scope.
 
