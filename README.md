@@ -34,6 +34,10 @@ Requires Go 1.27 (fetches 1.27.5 itself) and Docker.
 The API writes application logs to stdout and access logs (IP and source port) to stderr.
 Store and retain them separately.
 
+Agreements need `AUTH_KEY`: the agreement digest key and the key that seals an invitee's email
+are derived from it. Without it the API serves health only and logs a warning. `make api-dev` sets
+a development key.
+
 ## Sign-in
 
 Sign-in is a code sent to an email address. No email vendor is approved, so nothing sends email yet
@@ -44,6 +48,8 @@ and `make api` answers "sign-in unavailable". To try sign-in locally, run this i
     make api-dev
 
 Use any address at a reserved test domain, such as `ana@example.com`, and the code `246810`.
+The same works for invitees: invite `bruno@example.com`, open the share link in a private window
+and enter `246810`.
 This test adapter is compiled only with the `devauth` build tag, listens only on loopback,
 refuses real domains and sends or logs nothing.
 
@@ -70,6 +76,9 @@ Requires Node 24 and pnpm. Start the API first.
 
 The service worker stores one offline page and nothing else.
 
+Share links point at `WEB_BASE_URL` (default `http://127.0.0.1:3000`). Set it to the address people
+open; redirects are built from it.
+
 ## Run iOS
 
 Requires Xcode, an iOS 18+ simulator and XcodeGen (`brew install xcodegen`). Start the API first.
@@ -78,7 +87,7 @@ Requires Xcode, an iOS 18+ simulator and XcodeGen (`brew install xcodegen`). Sta
     open apps/ios/Agreements.xcodeproj
 
 The Xcode project is generated from `apps/ios/project.yml`; edit that file, not the project.
-Name, bundle ID and API URL live in `apps/ios/Config`.
+Name, bundle ID, API URL and the web URL used in share links live in `apps/ios/Config`.
 
 ## Run Android
 
@@ -89,7 +98,8 @@ the debug app reaches the API at `10.0.2.2:18080`.
     ./gradlew :app:installDebug
 
 The Kotlin client is generated from the contract on every build.
-Name, application ID and API URLs live in `apps/android/gradle.properties`.
+Name, application ID, API URLs and the web URLs used in share links live in
+`apps/android/gradle.properties`.
 
 ## Check
 
@@ -107,7 +117,8 @@ The live tests need `make api-dev` running.
 `make` alone lists every command.
 
 `make api-check` skips the database tests; `make db-test` runs them. They use a separate
-`agreements_test` database, add synthetic rows and never remove any.
+`agreements_test` database, add synthetic rows and never remove any. They cover the store and
+the HTTP API, including authorization on every agreement endpoint.
 
 CI runs the API, database and web checks on every push. The iOS and Android workflows are started
 by hand, because their minutes add up and paid CI is not approved.
