@@ -86,3 +86,44 @@ func TestProviderNeedsAStrongKey(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+type exampleOnly struct{ sent []string }
+
+func (e *exampleOnly) Accepts(to Email) bool    { return strings.HasSuffix(to.address, "@example.com") }
+func (e *exampleOnly) NewCode() (string, error) { return "123456", nil }
+func (e *exampleOnly) Send(_ context.Context, to Email, _ string) error {
+	e.sent = append(e.sent, to.address)
+	return nil
+}
+
+type nullStore struct{ Store }
+
+func (nullStore) AddChallenge(context.Context, Challenge, Limits) error { return nil }
+
+func TestInvitedEmailIsSealedAndMasked(t *testing.T) {
+	mail := &exampleOnly{}
+	s, err := NewService(nullStore{}, mail, "k1", []byte(strings.Repeat("s", 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	in, err := s.Invite(" Bruno.Silva@Example.com ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if in.Hint != "b•••@example.com" || bytes.Contains(in.Sealed, []byte("bruno")) || len(in.Channel.MAC) != 32 {
+		t.Fatalf("got %+v", in)
+	}
+	if _, err := s.Invite("bruno@gmail.com"); err != ErrInvalidEmail {
+		t.Fatalf("a refused domain was invited: %v", err)
+	}
+	if _, err := s.StartSealed(context.Background(), in.Sealed); err != nil || mail.sent[0] != "bruno.silva@example.com" {
+		t.Fatalf("got %v %v", err, mail.sent)
+	}
+	other, _ := NewService(nullStore{}, mail, "k1", []byte(strings.Repeat("t", 32)))
+	if _, err := other.StartSealed(context.Background(), in.Sealed); err != ErrUnavailable {
+		t.Fatal("opened under another key")
+	}
+	if HashToken("short") != nil {
+		t.Fatal("hashed a value that cannot be a token")
+	}
+}

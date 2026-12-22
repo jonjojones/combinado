@@ -6,6 +6,8 @@ package account
 
 import (
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/rand"
@@ -148,6 +150,7 @@ type Service struct {
 	keyID      string
 	channelKey []byte
 	codeKey    []byte
+	sealKey    []byte
 
 	Limits Limits
 	Now    func() time.Time
@@ -169,7 +172,107 @@ func NewService(store Store, provider Provider, keyID string, secret []byte) (*S
 	if s.codeKey, err = hkdf.Key(sha256.New, secret, nil, "sign-in-code/1", sha256.Size); err != nil {
 		return nil, err
 	}
+	if s.sealKey, err = hkdf.Key(sha256.New, secret, nil, "invited-channel/1", sha256.Size); err != nil {
+		return nil, err
+	}
 	return s, nil
+}
+
+// Available says whether codes can be sent at all.
+func (s *Service) Available() bool { return s.provider != nil }
+
+// Invitee is an invited email in the forms the server keeps: keyed for matching and blocks (D3),
+// sealed for sending a code, and masked for the link holder to recognize.
+type Invitee struct {
+	Channel ChannelRef
+	Sealed  []byte
+	Hint    string
+}
+
+// Invite prepares an email that the creator typed. Only a usable address is accepted.
+func (s *Service) Invite(rawEmail string) (Invitee, error) {
+	if s.provider == nil {
+		return Invitee{}, ErrUnavailable
+	}
+	email, err := ParseEmail(rawEmail)
+	if err != nil || !s.provider.Accepts(email) {
+		return Invitee{}, ErrInvalidEmail
+	}
+	block, err := aes.NewCipher(s.sealKey)
+	if err != nil {
+		return Invitee{}, err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return Invitee{}, err
+	}
+	nonce := make([]byte, gcm.NonceSize())
+	_, _ = rand.Read(nonce) // crypto/rand.Read never returns an error
+	return Invitee{
+		Channel: s.emailChannel(email),
+		Sealed:  gcm.Seal(nonce, nonce, []byte(email.address), []byte(s.keyID)),
+		Hint:    hint(email),
+	}, nil
+}
+
+// StartSealed sends a code to an invited email. The caller never learns the address.
+func (s *Service) StartSealed(ctx context.Context, sealed []byte) (ID, error) {
+	if s.provider == nil {
+		return "", ErrUnavailable
+	}
+	block, err := aes.NewCipher(s.sealKey)
+	if err != nil {
+		return "", err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
+	}
+	if len(sealed) < gcm.NonceSize() {
+		return "", ErrUnavailable
+	}
+	plain, err := gcm.Open(nil, sealed[:gcm.NonceSize()], sealed[gcm.NonceSize():], []byte(s.keyID))
+	if err != nil {
+		return "", ErrUnavailable // sealed under another key
+	}
+	email, err := ParseEmail(string(plain))
+	if err != nil || !s.provider.Accepts(email) {
+		return "", ErrUnavailable
+	}
+	return s.start(ctx, email)
+}
+
+// hint shows the first character and the domain: enough to know which inbox to check.
+func hint(e Email) string {
+	local, domain, _ := strings.Cut(e.address, "@")
+	if len(domain) > 60 {
+		domain = "…" + domain[len(domain)-59:]
+	}
+	return local[:1] + "•••@" + domain
+}
+
+func (s *Service) emailChannel(e Email) ChannelRef {
+	return ChannelRef{
+		Kind:  agreement.ChannelEmail,
+		KeyID: s.keyID,
+		MAC:   mac(s.channelKey, string(agreement.ChannelEmail), e.address),
+	}
+}
+
+// NewToken returns a 256-bit bearer secret and the hash that is stored in its place.
+func NewToken() (token string, hash []byte) {
+	raw := make([]byte, tokenBytes)
+	_, _ = rand.Read(raw) // crypto/rand.Read never returns an error
+	token = base64.RawURLEncoding.EncodeToString(raw)
+	return token, hashToken(token)
+}
+
+// HashToken hashes a token received from a client, or returns nil if it cannot be one.
+func HashToken(token string) []byte {
+	if !isToken(token) {
+		return nil
+	}
+	return hashToken(token)
 }
 
 // Start sends a code. It never looks up accounts, so it cannot reveal whether one exists.
@@ -184,18 +287,18 @@ func (s *Service) Start(ctx context.Context, rawEmail string) (ID, error) {
 	if !s.provider.Accepts(email) {
 		return "", ErrInvalidEmail
 	}
+	return s.start(ctx, email)
+}
+
+func (s *Service) start(ctx context.Context, email Email) (ID, error) {
 	code, err := s.provider.NewCode()
 	if err != nil || !isCode(code) {
 		return "", ErrUnavailable
 	}
 	id, now := agreement.NewID(), s.now()
 	challenge := Challenge{
-		ID: id,
-		Channel: ChannelRef{
-			Kind:  agreement.ChannelEmail,
-			KeyID: s.keyID,
-			MAC:   mac(s.channelKey, string(agreement.ChannelEmail), email.address),
-		},
+		ID:        id,
+		Channel:   s.emailChannel(email),
 		CodeMAC:   mac(s.codeKey, string(id), code),
 		CreatedAt: now,
 		ExpiresAt: now.Add(CodeTTL),
@@ -214,15 +317,12 @@ func (s *Service) Finish(ctx context.Context, id ID, code string) (token string,
 	if s.provider == nil {
 		return "", Session{}, ErrUnavailable
 	}
-	raw := make([]byte, tokenBytes)
-	_, _ = rand.Read(raw) // crypto/rand.Read never returns an error
-	token = base64.RawURLEncoding.EncodeToString(raw)
-
+	token, hash := NewToken()
 	now := s.now()
 	grant := Grant{
 		SessionID: agreement.NewID(),
 		AccountID: agreement.NewID(),
-		TokenHash: hashToken(token),
+		TokenHash: hash,
 		Session:   Session{Channel: agreement.ChannelEmail, VerifiedAt: now, ExpiresAt: now.Add(SessionTTL)},
 	}
 	code = strings.TrimSpace(code)

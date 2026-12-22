@@ -1,0 +1,15 @@
+{
+  "code": "invalid_terms",
+  "message": "Some terms need attention.",
+  "request_id": "fixture-request",
+  "fields": [
+    {
+      "field": "what",
+      "problem": "required"
+    },
+    {
+      "field": "due",
+      "problem": "required"
+    }
+  ]
+}

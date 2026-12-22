@@ -29,22 +29,26 @@ func NewAgreements(pool *pgxpool.Pool) *Agreements {
 }
 
 func (s *Agreements) Create(ctx context.Context, a *agreement.Agreement) error {
-	after := a.Snapshot()
+	snap := a.Snapshot()
 	return redact("create", pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		return create(ctx, tx, snap)
+	}))
+}
+
+func create(ctx context.Context, tx pgx.Tx, after agreement.Snapshot) error {
+	if _, err := tx.Exec(ctx,
+		`INSERT INTO app.agreements (id, template_id, created_at) VALUES ($1, nullif($2, ''), $3)`,
+		after.ID, after.TemplateID, after.CreatedAt); err != nil {
+		return err
+	}
+	for _, p := range after.Participants {
 		if _, err := tx.Exec(ctx,
-			`INSERT INTO app.agreements (id, template_id, created_at) VALUES ($1, nullif($2, ''), $3)`,
-			after.ID, after.TemplateID, after.CreatedAt); err != nil {
+			`INSERT INTO app.participants (id, agreement_id, role, channel_supplied_by) VALUES ($1, $2, $3, $4)`,
+			p.ID, after.ID, p.Role, p.ChannelSuppliedBy); err != nil {
 			return err
 		}
-		for _, p := range after.Participants {
-			if _, err := tx.Exec(ctx,
-				`INSERT INTO app.participants (id, agreement_id, role, channel_supplied_by) VALUES ($1, $2, $3, $4)`,
-				p.ID, after.ID, p.Role, p.ChannelSuppliedBy); err != nil {
-				return err
-			}
-		}
-		return save(ctx, tx, agreement.Snapshot{}, after)
-	}))
+	}
+	return save(ctx, tx, agreement.Snapshot{}, after)
 }
 
 // View returns only what the actor may see. It writes nothing.
@@ -76,7 +80,7 @@ func (s *Agreements) Update(ctx context.Context, id, actor agreement.ID, change 
 	return s.update(ctx, id, change, func(a *agreement.Agreement, now time.Time) error {
 		_, err := a.ViewFor(actor, now)
 		return err
-	})
+	}, nil)
 }
 
 // UpdateAsSystem is for retention and reviewed restrictions, never for participant requests.
@@ -84,10 +88,13 @@ func (s *Agreements) UpdateAsSystem(ctx context.Context, id agreement.ID, change
 	if !validIDs(id) {
 		return agreement.ErrNotFound
 	}
-	return s.update(ctx, id, change, nil)
+	return s.update(ctx, id, change, nil, nil)
 }
 
-func (s *Agreements) update(ctx context.Context, id agreement.ID, change, authorize Change) error {
+// also runs in the same transaction after a successful change; its error undoes everything.
+type also func(ctx context.Context, tx pgx.Tx, a *agreement.Agreement, now time.Time) error
+
+func (s *Agreements) update(ctx context.Context, id agreement.ID, change, authorize Change, after also) error {
 	var refused error
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		a, err := load(ctx, tx, id, true)
@@ -106,7 +113,13 @@ func (s *Agreements) update(ctx context.Context, id agreement.ID, change, author
 		if refused = change(a, now); refused != nil {
 			return save(ctx, tx, before, settled)
 		}
-		return save(ctx, tx, before, a.Snapshot())
+		if err := save(ctx, tx, before, a.Snapshot()); err != nil {
+			return err
+		}
+		if after != nil {
+			return after(ctx, tx, a, now)
+		}
+		return nil
 	})
 	if err != nil {
 		return redact("update", err)
@@ -282,6 +295,17 @@ func save(ctx context.Context, tx pgx.Tx, before, after agreement.Snapshot) erro
 			nullTime(v.Erased)); err != nil {
 			return err
 		}
+	}
+
+	// A version is sent after its content is final and before anyone's acceptance of it.
+	for i, v := range after.Versions {
+		if v.State != agreement.VersionSent || old[i].State == agreement.VersionSent {
+			continue
+		}
+		if err := updateVersion(ctx, tx, v); err != nil {
+			return err
+		}
+		old[i].State, old[i].Number, old[i].Restricted = v.State, v.Number, v.Restricted
 	}
 
 	// Acceptances go before the activation that depends on them.

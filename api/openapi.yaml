@@ -19,6 +19,15 @@ tags:
     description: >
       Account access by proving control of a channel. This is not identity verification.
       Responses are the same whether or not an account exists.
+  - name: agreements
+    description: >
+      Agreements between two adults. Only a participant can see or change one; anything else
+      answers not_found. A sent version never changes, and only both people's explicit
+      acceptance of one exact version makes it active.
+  - name: invitations
+    description: >
+      Opaque invitation links. Holding a link shows only a notice: the terms need a code sent to
+      the invited email. Opening a link is never a response to the agreement.
 paths:
   /v1/health:
     get:
@@ -133,7 +142,456 @@ paths:
           $ref: "#/components/responses/Error"
         "500":
           $ref: "#/components/responses/Error"
+  /v1/agreements:
+    get:
+      tags: [agreements]
+      operationId: listAgreements
+      summary: The agreements the signed-in person takes part in, newest activity first
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Summaries, without full terms
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgreementList"
+        "401":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [agreements]
+      operationId: createAgreement
+      summary: Start an agreement as a private draft. Nothing is sent.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAgreement"
+      responses:
+        "201":
+          description: The draft, visible only to its author
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+    get:
+      tags: [agreements]
+      operationId: getAgreement
+      summary: Everything this participant may see. Looking is never recorded or treated as acceptance.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The agreement as this participant sees it
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/drafts:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+    post:
+      tags: [agreements]
+      operationId: startDraft
+      summary: >
+        Get a private draft to propose a change, based on what is on the table now.
+        Returns the existing draft if it is still current.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: The agreement, including this participant's draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/versions/{versionId}/terms:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+      - $ref: "#/components/parameters/VersionId"
+    put:
+      tags: [agreements]
+      operationId: editDraft
+      summary: Replace the terms of the caller's own draft. Gaps are allowed until it is sent.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Terms"
+      responses:
+        "200":
+          description: The agreement with the edited draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/versions/{versionId}/send:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+      - $ref: "#/components/parameters/VersionId"
+    post:
+      tags: [agreements]
+      operationId: sendVersion
+      summary: >
+        Freeze the caller's draft, record the caller's own explicit acceptance of it, and open it
+        for the other person. Before the invitee has joined, this needs the invitee's email and
+        returns a new invitation token, shown only here.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendRequest"
+      responses:
+        "200":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentAgreement"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/versions/{versionId}/accept:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+      - $ref: "#/components/parameters/VersionId"
+    post:
+      tags: [agreements]
+      operationId: acceptVersion
+      summary: >
+        Record the caller's explicit acceptance of this exact version. It becomes active only when
+        both people have accepted it. Control of the email is not proof of identity.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Affirmation"
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/versions/{versionId}/decline:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+      - $ref: "#/components/parameters/VersionId"
+    post:
+      tags: [agreements]
+      operationId: declineVersion
+      summary: Decline an offer made to the caller. No reason is needed.
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Declined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/versions/{versionId}/withdraw:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+      - $ref: "#/components/parameters/VersionId"
+    post:
+      tags: [agreements]
+      operationId: withdrawVersion
+      summary: Withdraw an offer the caller made, before it is active
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Withdrawn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agreement"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/invitation:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+    post:
+      tags: [agreements]
+      operationId: renewInvitation
+      summary: >
+        For the creator who lost the link: replace the invitation with a new token for the same
+        email. Earlier links stop working.
+      security:
+        - bearer: []
+      responses:
+        "201":
+          description: A new token, shown only here
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invitation"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/block:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+    put:
+      tags: [agreements]
+      operationId: blockCreator
+      summary: >
+        For the invitee: stop new invitations from this agreement's creator to the invited email.
+        It does not change or hide this agreement.
+      security:
+        - bearer: []
+      responses:
+        "204":
+          description: Blocked
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [agreements]
+      operationId: unblockCreator
+      summary: For the invitee, undo a block
+      security:
+        - bearer: []
+      responses:
+        "204":
+          description: Not blocked
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/agreements/{agreementId}/reports:
+    parameters:
+      - $ref: "#/components/parameters/AgreementId"
+    post:
+      tags: [agreements]
+      operationId: reportAgreement
+      summary: Report an agreement privately for review. The other person is not told.
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "204":
+          description: Received
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/invitations/{token}:
+    parameters:
+      - $ref: "#/components/parameters/InvitationToken"
+    get:
+      tags: [invitations]
+      operationId: getInvitation
+      summary: >
+        The notice for a link holder, without any terms. With the bearer token of someone who has
+        proved control of the invited email, it also names the agreement to open.
+      security:
+        - {}
+        - bearer: []
+      responses:
+        "200":
+          description: The notice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvitationNotice"
+        "404":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /v1/invitations/{token}/challenges:
+    parameters:
+      - $ref: "#/components/parameters/InvitationToken"
+    post:
+      tags: [invitations]
+      operationId: createInvitationChallenge
+      summary: >
+        Send a one-time code to the invited email, which the link holder never types or sees.
+        Finish with createSession, as for sign-in.
+      responses:
+        "202":
+          description: A code was sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+        "404":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /v1/invitations/{token}/reports:
+    parameters:
+      - $ref: "#/components/parameters/InvitationToken"
+    post:
+      tags: [invitations]
+      operationId: reportInvitation
+      summary: Anyone holding a link may report it privately, without a code or an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "204":
+          description: Received
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "405":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
 components:
+  parameters:
+    AgreementId:
+      name: agreementId
+      in: path
+      required: true
+      schema:
+        type: string
+    VersionId:
+      name: versionId
+      in: path
+      required: true
+      schema:
+        type: string
+    InvitationToken:
+      name: token
+      in: path
+      required: true
+      description: A secret. Never log it or send it to analytics.
+      schema:
+        type: string
   securitySchemes:
     bearer:
       type: http
@@ -232,3 +690,256 @@ components:
           type: string
         request_id:
           type: string
+        fields:
+          type: array
+          description: For invalid_terms, which fields need attention. Never echoes what was typed.
+          items:
+            $ref: "#/components/schemas/FieldProblem"
+    FieldProblem:
+      type: object
+      additionalProperties: false
+      required: [field, problem]
+      properties:
+        field:
+          type: string
+          description: A Terms property name.
+        problem:
+          type: string
+          enum: [required, too_long, invalid_characters, invalid]
+    Role:
+      type: string
+      enum: [creator, invitee]
+    AgreementState:
+      type: string
+      description: Provisional names until counsel reviews them (D5).
+      enum: [draft, awaiting_acceptance, active, declined, withdrawn, expired]
+    VersionState:
+      type: string
+      enum: [draft, discarded, sent, active, declined, withdrawn, expired, superseded, replaced]
+    EventType:
+      type: string
+      enum: [agreement_created, draft_started, draft_discarded, version_sent, version_accepted,
+             version_activated, version_declined, version_withdrawn, version_expired,
+             version_superseded, version_replaced, content_restricted, content_erased]
+    Terms:
+      type: object
+      additionalProperties: false
+      description: >
+        What both people accept. There is deliberately no category, rate, interest, penalty or
+        index. Empty strings mean "not filled in yet".
+      required: [creator_name, invitee_name, what, done_when, due, due_date, amount_cents, currency]
+      properties:
+        creator_name:
+          type: string
+          description: Up to 80 characters.
+        invitee_name:
+          type: string
+          description: Up to 80 characters.
+        what:
+          type: string
+          description: Up to 2000 characters. Line breaks allowed.
+        done_when:
+          type: string
+          description: How both will know it is done. Up to 500 characters.
+        due:
+          type: string
+          description: '"" (not chosen), "date" or "no_date". Must be chosen to send.'
+        due_date:
+          type: string
+          description: YYYY-MM-DD when due is "date", otherwise "".
+        amount_cents:
+          type: integer
+          format: int64
+          description: A fixed amount in centavos, 0 for none. A record only; no money moves.
+        currency:
+          type: string
+          description: '"BRL" with an amount, otherwise "".'
+    NewAgreement:
+      type: object
+      additionalProperties: false
+      required: [terms]
+      properties:
+        template_id:
+          type: string
+          description: Optional, lowercase letters, digits and underscores. Not a category.
+        terms:
+          $ref: "#/components/schemas/Terms"
+    Version:
+      type: object
+      additionalProperties: false
+      required: [id, number, author, state, content_available, accepted_by]
+      properties:
+        id:
+          type: string
+        number:
+          type: integer
+          description: 0 for a draft, which only its author can see.
+        base_id:
+          type: string
+          description: The version a proposed change is based on.
+        author:
+          $ref: "#/components/schemas/Role"
+        state:
+          $ref: "#/components/schemas/VersionState"
+        content_available:
+          type: boolean
+        terms:
+          $ref: "#/components/schemas/Terms"
+        created_at:
+          type: string
+          format: date-time
+          description: Only for the caller's own versions; drafting is private.
+        sent_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        accepted_by:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+    Event:
+      type: object
+      additionalProperties: false
+      required: [seq, type, version_id, at]
+      properties:
+        seq:
+          type: integer
+        type:
+          $ref: "#/components/schemas/EventType"
+        actor:
+          $ref: "#/components/schemas/Role"
+        version_id:
+          type: string
+        at:
+          type: string
+          format: date-time
+    Agreement:
+      type: object
+      additionalProperties: false
+      required: [id, role, state, change_pending, invitee_joined, blocked, versions, events]
+      properties:
+        id:
+          type: string
+        template_id:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        state:
+          $ref: "#/components/schemas/AgreementState"
+        change_pending:
+          type: boolean
+          description: An active agreement with a proposed change waiting for a response.
+        invitee_joined:
+          type: boolean
+          description: The invitee has proved control of the invited email.
+        blocked:
+          type: boolean
+          description: Only ever true for the invitee who blocked the creator.
+        versions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Version"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+    AgreementSummary:
+      type: object
+      additionalProperties: false
+      required: [id, role, state, change_pending, needs_response, title, other_name, updated_at]
+      properties:
+        id:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        state:
+          $ref: "#/components/schemas/AgreementState"
+        change_pending:
+          type: boolean
+        needs_response:
+          type: boolean
+          description: An offer is waiting for this person's answer.
+        title:
+          type: string
+          description: The start of "what", from the latest version this person can see.
+        other_name:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+    AgreementList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgreementSummary"
+    Affirmation:
+      type: object
+      additionalProperties: false
+      required: [adult_affirmed, method_affirmed]
+      properties:
+        adult_affirmed:
+          type: boolean
+          description: The person affirmed they are 18 or older (text accept.adult).
+        method_affirmed:
+          type: boolean
+          description: The person agreed to accept by this method (text accept.method).
+    SendRequest:
+      type: object
+      additionalProperties: false
+      required: [adult_affirmed, method_affirmed]
+      properties:
+        adult_affirmed:
+          type: boolean
+        method_affirmed:
+          type: boolean
+        invitee_email:
+          type: string
+          description: Needed until the invitee joins. Stored only to send them a code.
+    SentAgreement:
+      type: object
+      additionalProperties: false
+      required: [agreement]
+      properties:
+        agreement:
+          $ref: "#/components/schemas/Agreement"
+        invitation:
+          $ref: "#/components/schemas/Invitation"
+    Invitation:
+      type: object
+      additionalProperties: false
+      required: [token, expires_at]
+      properties:
+        token:
+          type: string
+          description: A secret for the share link. It is shown once and never stored in readable form.
+        expires_at:
+          type: string
+          format: date-time
+    InvitationNotice:
+      type: object
+      additionalProperties: false
+      required: [state, email_hint]
+      properties:
+        state:
+          type: string
+          enum: [open, closed]
+        email_hint:
+          type: string
+          description: A masked form of the invited email, so the holder knows where the code goes.
+        agreement_id:
+          type: string
+          description: Only for someone who proved control of the invited email.
+    ReportRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [spam, abuse, scam, other]

@@ -9,7 +9,9 @@ import (
 	"time"
 
 	"agreements/api/internal/account"
+	"agreements/api/internal/agreement"
 	"agreements/api/internal/apigen"
+	"agreements/api/internal/postgres"
 )
 
 // Version is the version reported by the health endpoint.
@@ -29,24 +31,47 @@ type Logs struct {
 }
 
 type server struct {
-	db       Pinger
-	accounts *account.Service
-	app      *slog.Logger
+	db         Pinger
+	accounts   *account.Service
+	app        *slog.Logger
+	agreements *postgres.Agreements
+	key        agreement.Key
 }
 
+// Option adds an optional part of the API.
+type Option func(*server)
+
 // New returns the complete handler, middleware included.
-func New(db Pinger, accounts *account.Service, logs Logs) http.Handler {
-	return wrap(routes(&server{db: db, accounts: accounts, app: logs.App}), logs)
+func New(db Pinger, accounts *account.Service, logs Logs, options ...Option) http.Handler {
+	s := &server{db: db, accounts: accounts, app: logs.App}
+	for _, o := range options {
+		o(s)
+	}
+	return wrap(routes(s), logs)
 }
 
 func routes(s *server) *http.ServeMux {
 	mux := http.NewServeMux()
 	apigen.HandlerFromMux(s, mux)
 	for path, allow := range map[string]string{
-		"/v1/health":                "GET, HEAD",
-		"/v1/auth/email/challenges": "POST",
-		"/v1/auth/email/sessions":   "POST",
-		"/v1/session":               "GET, HEAD, DELETE",
+		"/v1/health":                          "GET, HEAD",
+		"/v1/auth/email/challenges":           "POST",
+		"/v1/auth/email/sessions":             "POST",
+		"/v1/session":                         "GET, HEAD, DELETE",
+		"/v1/agreements":                      "GET, HEAD, POST",
+		"/v1/agreements/{agreementId}":        "GET, HEAD",
+		"/v1/agreements/{agreementId}/drafts": "POST",
+		"/v1/agreements/{agreementId}/versions/{versionId}/terms":    "PUT",
+		"/v1/agreements/{agreementId}/versions/{versionId}/send":     "POST",
+		"/v1/agreements/{agreementId}/versions/{versionId}/accept":   "POST",
+		"/v1/agreements/{agreementId}/versions/{versionId}/decline":  "POST",
+		"/v1/agreements/{agreementId}/versions/{versionId}/withdraw": "POST",
+		"/v1/agreements/{agreementId}/invitation":                    "POST",
+		"/v1/agreements/{agreementId}/block":                         "PUT, DELETE",
+		"/v1/agreements/{agreementId}/reports":                       "POST",
+		"/v1/invitations/{token}":                                    "GET, HEAD",
+		"/v1/invitations/{token}/challenges":                         "POST",
+		"/v1/invitations/{token}/reports":                            "POST",
 	} {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Allow", allow)

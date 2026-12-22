@@ -3,6 +3,8 @@ package main
 
 import (
 	"context"
+	"crypto/hkdf"
+	"crypto/sha256"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -12,6 +14,7 @@ import (
 	"time"
 
 	"agreements/api/internal/account"
+	"agreements/api/internal/agreement"
 	"agreements/api/internal/config"
 	"agreements/api/internal/httpapi"
 	"agreements/api/internal/postgres"
@@ -51,6 +54,12 @@ func run(app *slog.Logger) error {
 	if provider == nil {
 		app.Warn("sign-in is unavailable: no provider in this build")
 	}
+	options := []httpapi.Option{}
+	if key, err := digestKey(cfg); err == nil {
+		options = append(options, httpapi.Agreements(postgres.NewAgreements(pool), key))
+	} else {
+		app.Warn("agreements are unavailable: AUTH_KEY is not set")
+	}
 
 	srv := &http.Server{
 		Addr: cfg.Addr,
@@ -58,7 +67,7 @@ func run(app *slog.Logger) error {
 			App: app,
 			// A separate stream, so it can have its own storage and retention.
 			Access: slog.New(slog.NewJSONHandler(os.Stderr, nil)),
-		}),
+		}, options...),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -83,4 +92,17 @@ func run(app *slog.Logger) error {
 		app.Info("api shut down")
 		return nil
 	}
+}
+
+// digestKey is derived from AUTH_KEY, so there is one secret to manage and back up.
+// Changing AUTH_KEY means stored digests can no longer be verified.
+func digestKey(cfg config.Config) (agreement.Key, error) {
+	if len(cfg.AuthKey) == 0 {
+		return agreement.Key{}, errors.New("no key")
+	}
+	secret, err := hkdf.Key(sha256.New, cfg.AuthKey, nil, "agreement-digest/1", sha256.Size)
+	if err != nil {
+		return agreement.Key{}, err
+	}
+	return agreement.NewKey(cfg.AuthKeyID, secret)
 }
