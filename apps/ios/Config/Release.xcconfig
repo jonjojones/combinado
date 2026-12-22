@@ -2,3 +2,4 @@
 APP_DISPLAY_NAME = Acordos (dev)
 APP_BUNDLE_ID = dev.local.agreements
 API_BASE_URL = https:/$()/api.example.invalid
+WEB_BASE_URL = https:/$()/example.invalid
