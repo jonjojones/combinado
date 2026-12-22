@@ -89,3 +89,96 @@ button.primary:disabled { opacity: 0.6; }
   background: var(--card);
   font-weight: 600;
 }
+
+a { color: var(--accent); }
+a.button.primary { background: var(--accent); color: var(--bg); }
+
+textarea {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+
+fieldset {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border: 0;
+}
+
+legend { font-weight: 600; padding: 0; }
+
+label.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  font-weight: 400;
+}
+
+label.choice input { width: 1.25rem; min-height: 1.25rem; flex: none; }
+
+.hint { color: color-mix(in srgb, var(--text) 70%, transparent); font-size: 0.9375rem; }
+.field-error { font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
+
+button.secondary {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-awaiting_you, .status-changed { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+ul.agreements { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.75rem; }
+ul.agreements a {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.summary blockquote { margin: 0.5rem 0; padding-left: 0.875rem; border-left: 0.25rem solid var(--accent); white-space: pre-wrap; }
+
+dl.changes { display: grid; gap: 0.75rem; }
+dl.changes dt { font-weight: 600; }
+dl.changes dd { margin: 0; display: grid; gap: 0.25rem; white-space: pre-wrap; }
+del { text-decoration: line-through; }
+ins { text-decoration: none; font-weight: 600; }
+
+ul.history { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+ul.history time { display: block; font-size: 0.875rem; opacity: 0.75; }
+
+.share input { font-size: 0.9375rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

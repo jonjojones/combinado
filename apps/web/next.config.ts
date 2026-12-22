@@ -21,6 +21,11 @@ const config: NextConfig = {
       // so they keep no-referrer: never widen this list to them.
       { source: "/", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
       { source: "/entrar/:path*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
+      // No secret in these URLs either: an invitation token lives in a cookie after /c/:token,
+      // which keeps no-referrer.
+      { source: "/acordos/:path*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
+      { source: "/convite", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
+      { source: "/convite/:path*", headers: [{ key: "Referrer-Policy", value: "same-origin" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },
