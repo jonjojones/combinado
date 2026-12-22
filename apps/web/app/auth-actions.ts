@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { finishSignIn, revokeSession, startSignIn } from "../lib/auth";
 import { apiBaseUrl } from "../lib/config";
-import { cookieSettings, parseChallenge } from "../lib/cookies";
+import { cookieSettings, isInvitationToken, parseChallenge } from "../lib/cookies";
 
 // Next.js rejects a server action posted from another origin.
 
@@ -38,7 +38,8 @@ export async function enterCode(form: FormData) {
   jar.set(session, result.value.token, { ...options, expires: new Date(result.value.session.expires_at) });
   // Set to expire rather than deleted, because deleting a __Host- cookie needs the same options.
   jar.set(challenge, "", { ...options, maxAge: 0 });
-  redirect("/");
+  // Someone who came through an invitation goes on to the agreement.
+  redirect(isInvitationToken(jar.get(cookieSettings().invitation)?.value) ? "/convite/abrir" : "/");
 }
 
 export async function signOut() {

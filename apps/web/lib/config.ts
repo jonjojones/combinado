@@ -6,3 +6,8 @@ export function displayName(): string {
 export function apiBaseUrl(): string {
   return process.env.API_BASE_URL || "http://127.0.0.1:18080";
 }
+
+/** Where people open share links. Configuration until the domain is chosen (D1). */
+export function webBaseUrl(): string {
+  return process.env.WEB_BASE_URL || "http://127.0.0.1:3000";
+}
