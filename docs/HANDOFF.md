@@ -1,6 +1,6 @@
 # Handoff
 
-State at the end of the working session on 2026-12-22. The work is on the branch `stage-2-core-loop`, not yet merged into `main`.
+State at the end of the working session on 2026-12-22. The work is merged into `main` (pull request #1).
 
 [AGENTS.md](../AGENTS.md) and [DECISIONS.md](DECISIONS.md) are the authority; read them and the documents they list first. This file records state and grants no approvals. Update or delete it when it goes stale.
 
