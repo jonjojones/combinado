@@ -3,5 +3,14 @@
 import Foundation
 extension Components {
     /// Types generated from the `#/components/parameters` section of the OpenAPI document.
-    internal enum Parameters {}
+    internal enum Parameters {
+        /// - Remark: Generated from `#/components/parameters/AgreementId`.
+        internal typealias AgreementId = Swift.String
+        /// - Remark: Generated from `#/components/parameters/VersionId`.
+        internal typealias VersionId = Swift.String
+        /// A secret. Never log it or send it to analytics.
+        ///
+        /// - Remark: Generated from `#/components/parameters/InvitationToken`.
+        internal typealias InvitationToken = Swift.String
+    }
 }

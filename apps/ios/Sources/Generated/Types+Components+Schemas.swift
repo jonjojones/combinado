@@ -293,25 +293,33 @@ extension Components {
             internal var message: Swift.String
             /// - Remark: Generated from `#/components/schemas/Error/request_id`.
             internal var requestId: Swift.String
+            /// For invalid_terms, which fields need attention. Never echoes what was typed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Error/fields`.
+            internal var fields: [Components.Schemas.FieldProblem]?
             /// Creates a new `_Error`.
             ///
             /// - Parameters:
             ///   - code: Stable machine-readable code. Clients localize from this, never from message.
             ///   - message:
             ///   - requestId:
+            ///   - fields: For invalid_terms, which fields need attention. Never echoes what was typed.
             internal init(
                 code: Swift.String,
                 message: Swift.String,
-                requestId: Swift.String
+                requestId: Swift.String,
+                fields: [Components.Schemas.FieldProblem]? = nil
             ) {
                 self.code = code
                 self.message = message
                 self.requestId = requestId
+                self.fields = fields
             }
             internal enum CodingKeys: String, CodingKey {
                 case code
                 case message
                 case requestId = "request_id"
+                case fields
             }
             internal init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -327,10 +335,998 @@ extension Components {
                     Swift.String.self,
                     forKey: .requestId
                 )
+                self.fields = try container.decodeIfPresent(
+                    [Components.Schemas.FieldProblem].self,
+                    forKey: .fields
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "code",
                     "message",
-                    "request_id"
+                    "request_id",
+                    "fields"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FieldProblem`.
+        internal struct FieldProblem: Codable, Hashable, Sendable {
+            /// A Terms property name.
+            ///
+            /// - Remark: Generated from `#/components/schemas/FieldProblem/field`.
+            internal var field: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FieldProblem/problem`.
+            internal enum ProblemPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case required = "required"
+                case tooLong = "too_long"
+                case invalidCharacters = "invalid_characters"
+                case invalid = "invalid"
+            }
+            /// - Remark: Generated from `#/components/schemas/FieldProblem/problem`.
+            internal var problem: Components.Schemas.FieldProblem.ProblemPayload
+            /// Creates a new `FieldProblem`.
+            ///
+            /// - Parameters:
+            ///   - field: A Terms property name.
+            ///   - problem:
+            internal init(
+                field: Swift.String,
+                problem: Components.Schemas.FieldProblem.ProblemPayload
+            ) {
+                self.field = field
+                self.problem = problem
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case field
+                case problem
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.field = try container.decode(
+                    Swift.String.self,
+                    forKey: .field
+                )
+                self.problem = try container.decode(
+                    Components.Schemas.FieldProblem.ProblemPayload.self,
+                    forKey: .problem
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "field",
+                    "problem"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Role`.
+        internal enum Role: String, Codable, Hashable, Sendable, CaseIterable {
+            case creator = "creator"
+            case invitee = "invitee"
+        }
+        /// Provisional names until counsel reviews them (D5).
+        ///
+        /// - Remark: Generated from `#/components/schemas/AgreementState`.
+        internal enum AgreementState: String, Codable, Hashable, Sendable, CaseIterable {
+            case draft = "draft"
+            case awaitingAcceptance = "awaiting_acceptance"
+            case active = "active"
+            case declined = "declined"
+            case withdrawn = "withdrawn"
+            case expired = "expired"
+        }
+        /// - Remark: Generated from `#/components/schemas/VersionState`.
+        internal enum VersionState: String, Codable, Hashable, Sendable, CaseIterable {
+            case draft = "draft"
+            case discarded = "discarded"
+            case sent = "sent"
+            case active = "active"
+            case declined = "declined"
+            case withdrawn = "withdrawn"
+            case expired = "expired"
+            case superseded = "superseded"
+            case replaced = "replaced"
+        }
+        /// - Remark: Generated from `#/components/schemas/EventType`.
+        internal enum EventType: String, Codable, Hashable, Sendable, CaseIterable {
+            case agreementCreated = "agreement_created"
+            case draftStarted = "draft_started"
+            case draftDiscarded = "draft_discarded"
+            case versionSent = "version_sent"
+            case versionAccepted = "version_accepted"
+            case versionActivated = "version_activated"
+            case versionDeclined = "version_declined"
+            case versionWithdrawn = "version_withdrawn"
+            case versionExpired = "version_expired"
+            case versionSuperseded = "version_superseded"
+            case versionReplaced = "version_replaced"
+            case contentRestricted = "content_restricted"
+            case contentErased = "content_erased"
+        }
+        /// What both people accept. There is deliberately no category, rate, interest, penalty or index. Empty strings mean "not filled in yet".
+        ///
+        ///
+        /// - Remark: Generated from `#/components/schemas/Terms`.
+        internal struct Terms: Codable, Hashable, Sendable {
+            /// Up to 80 characters.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/creator_name`.
+            internal var creatorName: Swift.String
+            /// Up to 80 characters.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/invitee_name`.
+            internal var inviteeName: Swift.String
+            /// Up to 2000 characters. Line breaks allowed.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/what`.
+            internal var what: Swift.String
+            /// How both will know it is done. Up to 500 characters.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/done_when`.
+            internal var doneWhen: Swift.String
+            /// "" (not chosen), "date" or "no_date". Must be chosen to send.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/due`.
+            internal var due: Swift.String
+            /// YYYY-MM-DD when due is "date", otherwise "".
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/due_date`.
+            internal var dueDate: Swift.String
+            /// A fixed amount in centavos, 0 for none. A record only; no money moves.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/amount_cents`.
+            internal var amountCents: Swift.Int64
+            /// "BRL" with an amount, otherwise "".
+            ///
+            /// - Remark: Generated from `#/components/schemas/Terms/currency`.
+            internal var currency: Swift.String
+            /// Creates a new `Terms`.
+            ///
+            /// - Parameters:
+            ///   - creatorName: Up to 80 characters.
+            ///   - inviteeName: Up to 80 characters.
+            ///   - what: Up to 2000 characters. Line breaks allowed.
+            ///   - doneWhen: How both will know it is done. Up to 500 characters.
+            ///   - due: "" (not chosen), "date" or "no_date". Must be chosen to send.
+            ///   - dueDate: YYYY-MM-DD when due is "date", otherwise "".
+            ///   - amountCents: A fixed amount in centavos, 0 for none. A record only; no money moves.
+            ///   - currency: "BRL" with an amount, otherwise "".
+            internal init(
+                creatorName: Swift.String,
+                inviteeName: Swift.String,
+                what: Swift.String,
+                doneWhen: Swift.String,
+                due: Swift.String,
+                dueDate: Swift.String,
+                amountCents: Swift.Int64,
+                currency: Swift.String
+            ) {
+                self.creatorName = creatorName
+                self.inviteeName = inviteeName
+                self.what = what
+                self.doneWhen = doneWhen
+                self.due = due
+                self.dueDate = dueDate
+                self.amountCents = amountCents
+                self.currency = currency
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case creatorName = "creator_name"
+                case inviteeName = "invitee_name"
+                case what
+                case doneWhen = "done_when"
+                case due
+                case dueDate = "due_date"
+                case amountCents = "amount_cents"
+                case currency
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.creatorName = try container.decode(
+                    Swift.String.self,
+                    forKey: .creatorName
+                )
+                self.inviteeName = try container.decode(
+                    Swift.String.self,
+                    forKey: .inviteeName
+                )
+                self.what = try container.decode(
+                    Swift.String.self,
+                    forKey: .what
+                )
+                self.doneWhen = try container.decode(
+                    Swift.String.self,
+                    forKey: .doneWhen
+                )
+                self.due = try container.decode(
+                    Swift.String.self,
+                    forKey: .due
+                )
+                self.dueDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .dueDate
+                )
+                self.amountCents = try container.decode(
+                    Swift.Int64.self,
+                    forKey: .amountCents
+                )
+                self.currency = try container.decode(
+                    Swift.String.self,
+                    forKey: .currency
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "creator_name",
+                    "invitee_name",
+                    "what",
+                    "done_when",
+                    "due",
+                    "due_date",
+                    "amount_cents",
+                    "currency"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/NewAgreement`.
+        internal struct NewAgreement: Codable, Hashable, Sendable {
+            /// Optional, lowercase letters, digits and underscores. Not a category.
+            ///
+            /// - Remark: Generated from `#/components/schemas/NewAgreement/template_id`.
+            internal var templateId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/NewAgreement/terms`.
+            internal var terms: Components.Schemas.Terms
+            /// Creates a new `NewAgreement`.
+            ///
+            /// - Parameters:
+            ///   - templateId: Optional, lowercase letters, digits and underscores. Not a category.
+            ///   - terms:
+            internal init(
+                templateId: Swift.String? = nil,
+                terms: Components.Schemas.Terms
+            ) {
+                self.templateId = templateId
+                self.terms = terms
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case templateId = "template_id"
+                case terms
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.templateId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .templateId
+                )
+                self.terms = try container.decode(
+                    Components.Schemas.Terms.self,
+                    forKey: .terms
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "template_id",
+                    "terms"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Version`.
+        internal struct Version: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Version/id`.
+            internal var id: Swift.String
+            /// 0 for a draft, which only its author can see.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Version/number`.
+            internal var number: Swift.Int
+            /// The version a proposed change is based on.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Version/base_id`.
+            internal var baseId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Version/author`.
+            internal var author: Components.Schemas.Role
+            /// - Remark: Generated from `#/components/schemas/Version/state`.
+            internal var state: Components.Schemas.VersionState
+            /// - Remark: Generated from `#/components/schemas/Version/content_available`.
+            internal var contentAvailable: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Version/terms`.
+            internal var terms: Components.Schemas.Terms?
+            /// Only for the caller's own versions; drafting is private.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Version/created_at`.
+            internal var createdAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Version/sent_at`.
+            internal var sentAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Version/expires_at`.
+            internal var expiresAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Version/accepted_by`.
+            internal var acceptedBy: [Components.Schemas.Role]
+            /// Creates a new `Version`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - number: 0 for a draft, which only its author can see.
+            ///   - baseId: The version a proposed change is based on.
+            ///   - author:
+            ///   - state:
+            ///   - contentAvailable:
+            ///   - terms:
+            ///   - createdAt: Only for the caller's own versions; drafting is private.
+            ///   - sentAt:
+            ///   - expiresAt:
+            ///   - acceptedBy:
+            internal init(
+                id: Swift.String,
+                number: Swift.Int,
+                baseId: Swift.String? = nil,
+                author: Components.Schemas.Role,
+                state: Components.Schemas.VersionState,
+                contentAvailable: Swift.Bool,
+                terms: Components.Schemas.Terms? = nil,
+                createdAt: Foundation.Date? = nil,
+                sentAt: Foundation.Date? = nil,
+                expiresAt: Foundation.Date? = nil,
+                acceptedBy: [Components.Schemas.Role]
+            ) {
+                self.id = id
+                self.number = number
+                self.baseId = baseId
+                self.author = author
+                self.state = state
+                self.contentAvailable = contentAvailable
+                self.terms = terms
+                self.createdAt = createdAt
+                self.sentAt = sentAt
+                self.expiresAt = expiresAt
+                self.acceptedBy = acceptedBy
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case id
+                case number
+                case baseId = "base_id"
+                case author
+                case state
+                case contentAvailable = "content_available"
+                case terms
+                case createdAt = "created_at"
+                case sentAt = "sent_at"
+                case expiresAt = "expires_at"
+                case acceptedBy = "accepted_by"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Swift.String.self,
+                    forKey: .id
+                )
+                self.number = try container.decode(
+                    Swift.Int.self,
+                    forKey: .number
+                )
+                self.baseId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .baseId
+                )
+                self.author = try container.decode(
+                    Components.Schemas.Role.self,
+                    forKey: .author
+                )
+                self.state = try container.decode(
+                    Components.Schemas.VersionState.self,
+                    forKey: .state
+                )
+                self.contentAvailable = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .contentAvailable
+                )
+                self.terms = try container.decodeIfPresent(
+                    Components.Schemas.Terms.self,
+                    forKey: .terms
+                )
+                self.createdAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .createdAt
+                )
+                self.sentAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .sentAt
+                )
+                self.expiresAt = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .expiresAt
+                )
+                self.acceptedBy = try container.decode(
+                    [Components.Schemas.Role].self,
+                    forKey: .acceptedBy
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "number",
+                    "base_id",
+                    "author",
+                    "state",
+                    "content_available",
+                    "terms",
+                    "created_at",
+                    "sent_at",
+                    "expires_at",
+                    "accepted_by"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Event`.
+        internal struct Event: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Event/seq`.
+            internal var seq: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/Event/type`.
+            internal var _type: Components.Schemas.EventType
+            /// - Remark: Generated from `#/components/schemas/Event/actor`.
+            internal var actor: Components.Schemas.Role?
+            /// - Remark: Generated from `#/components/schemas/Event/version_id`.
+            internal var versionId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Event/at`.
+            internal var at: Foundation.Date
+            /// Creates a new `Event`.
+            ///
+            /// - Parameters:
+            ///   - seq:
+            ///   - _type:
+            ///   - actor:
+            ///   - versionId:
+            ///   - at:
+            internal init(
+                seq: Swift.Int,
+                _type: Components.Schemas.EventType,
+                actor: Components.Schemas.Role? = nil,
+                versionId: Swift.String,
+                at: Foundation.Date
+            ) {
+                self.seq = seq
+                self._type = _type
+                self.actor = actor
+                self.versionId = versionId
+                self.at = at
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case seq
+                case _type = "type"
+                case actor
+                case versionId = "version_id"
+                case at
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.seq = try container.decode(
+                    Swift.Int.self,
+                    forKey: .seq
+                )
+                self._type = try container.decode(
+                    Components.Schemas.EventType.self,
+                    forKey: ._type
+                )
+                self.actor = try container.decodeIfPresent(
+                    Components.Schemas.Role.self,
+                    forKey: .actor
+                )
+                self.versionId = try container.decode(
+                    Swift.String.self,
+                    forKey: .versionId
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "seq",
+                    "type",
+                    "actor",
+                    "version_id",
+                    "at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Agreement`.
+        internal struct Agreement: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Agreement/id`.
+            internal var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Agreement/template_id`.
+            internal var templateId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/Agreement/role`.
+            internal var role: Components.Schemas.Role
+            /// - Remark: Generated from `#/components/schemas/Agreement/state`.
+            internal var state: Components.Schemas.AgreementState
+            /// An active agreement with a proposed change waiting for a response.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Agreement/change_pending`.
+            internal var changePending: Swift.Bool
+            /// The invitee has proved control of the invited email.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Agreement/invitee_joined`.
+            internal var inviteeJoined: Swift.Bool
+            /// Only ever true for the invitee who blocked the creator.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Agreement/blocked`.
+            internal var blocked: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Agreement/versions`.
+            internal var versions: [Components.Schemas.Version]
+            /// - Remark: Generated from `#/components/schemas/Agreement/events`.
+            internal var events: [Components.Schemas.Event]
+            /// Creates a new `Agreement`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - templateId:
+            ///   - role:
+            ///   - state:
+            ///   - changePending: An active agreement with a proposed change waiting for a response.
+            ///   - inviteeJoined: The invitee has proved control of the invited email.
+            ///   - blocked: Only ever true for the invitee who blocked the creator.
+            ///   - versions:
+            ///   - events:
+            internal init(
+                id: Swift.String,
+                templateId: Swift.String? = nil,
+                role: Components.Schemas.Role,
+                state: Components.Schemas.AgreementState,
+                changePending: Swift.Bool,
+                inviteeJoined: Swift.Bool,
+                blocked: Swift.Bool,
+                versions: [Components.Schemas.Version],
+                events: [Components.Schemas.Event]
+            ) {
+                self.id = id
+                self.templateId = templateId
+                self.role = role
+                self.state = state
+                self.changePending = changePending
+                self.inviteeJoined = inviteeJoined
+                self.blocked = blocked
+                self.versions = versions
+                self.events = events
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case id
+                case templateId = "template_id"
+                case role
+                case state
+                case changePending = "change_pending"
+                case inviteeJoined = "invitee_joined"
+                case blocked
+                case versions
+                case events
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Swift.String.self,
+                    forKey: .id
+                )
+                self.templateId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .templateId
+                )
+                self.role = try container.decode(
+                    Components.Schemas.Role.self,
+                    forKey: .role
+                )
+                self.state = try container.decode(
+                    Components.Schemas.AgreementState.self,
+                    forKey: .state
+                )
+                self.changePending = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .changePending
+                )
+                self.inviteeJoined = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .inviteeJoined
+                )
+                self.blocked = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .blocked
+                )
+                self.versions = try container.decode(
+                    [Components.Schemas.Version].self,
+                    forKey: .versions
+                )
+                self.events = try container.decode(
+                    [Components.Schemas.Event].self,
+                    forKey: .events
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "template_id",
+                    "role",
+                    "state",
+                    "change_pending",
+                    "invitee_joined",
+                    "blocked",
+                    "versions",
+                    "events"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AgreementSummary`.
+        internal struct AgreementSummary: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/id`.
+            internal var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/role`.
+            internal var role: Components.Schemas.Role
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/state`.
+            internal var state: Components.Schemas.AgreementState
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/change_pending`.
+            internal var changePending: Swift.Bool
+            /// An offer is waiting for this person's answer.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/needs_response`.
+            internal var needsResponse: Swift.Bool
+            /// The start of "what", from the latest version this person can see.
+            ///
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/title`.
+            internal var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/other_name`.
+            internal var otherName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AgreementSummary/updated_at`.
+            internal var updatedAt: Foundation.Date
+            /// Creates a new `AgreementSummary`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - role:
+            ///   - state:
+            ///   - changePending:
+            ///   - needsResponse: An offer is waiting for this person's answer.
+            ///   - title: The start of "what", from the latest version this person can see.
+            ///   - otherName:
+            ///   - updatedAt:
+            internal init(
+                id: Swift.String,
+                role: Components.Schemas.Role,
+                state: Components.Schemas.AgreementState,
+                changePending: Swift.Bool,
+                needsResponse: Swift.Bool,
+                title: Swift.String,
+                otherName: Swift.String,
+                updatedAt: Foundation.Date
+            ) {
+                self.id = id
+                self.role = role
+                self.state = state
+                self.changePending = changePending
+                self.needsResponse = needsResponse
+                self.title = title
+                self.otherName = otherName
+                self.updatedAt = updatedAt
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case id
+                case role
+                case state
+                case changePending = "change_pending"
+                case needsResponse = "needs_response"
+                case title
+                case otherName = "other_name"
+                case updatedAt = "updated_at"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Swift.String.self,
+                    forKey: .id
+                )
+                self.role = try container.decode(
+                    Components.Schemas.Role.self,
+                    forKey: .role
+                )
+                self.state = try container.decode(
+                    Components.Schemas.AgreementState.self,
+                    forKey: .state
+                )
+                self.changePending = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .changePending
+                )
+                self.needsResponse = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .needsResponse
+                )
+                self.title = try container.decode(
+                    Swift.String.self,
+                    forKey: .title
+                )
+                self.otherName = try container.decode(
+                    Swift.String.self,
+                    forKey: .otherName
+                )
+                self.updatedAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .updatedAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "role",
+                    "state",
+                    "change_pending",
+                    "needs_response",
+                    "title",
+                    "other_name",
+                    "updated_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AgreementList`.
+        internal struct AgreementList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AgreementList/items`.
+            internal var items: [Components.Schemas.AgreementSummary]
+            /// Creates a new `AgreementList`.
+            ///
+            /// - Parameters:
+            ///   - items:
+            internal init(items: [Components.Schemas.AgreementSummary]) {
+                self.items = items
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case items
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.items = try container.decode(
+                    [Components.Schemas.AgreementSummary].self,
+                    forKey: .items
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "items"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Affirmation`.
+        internal struct Affirmation: Codable, Hashable, Sendable {
+            /// The person affirmed they are 18 or older (text accept.adult).
+            ///
+            /// - Remark: Generated from `#/components/schemas/Affirmation/adult_affirmed`.
+            internal var adultAffirmed: Swift.Bool
+            /// The person agreed to accept by this method (text accept.method).
+            ///
+            /// - Remark: Generated from `#/components/schemas/Affirmation/method_affirmed`.
+            internal var methodAffirmed: Swift.Bool
+            /// Creates a new `Affirmation`.
+            ///
+            /// - Parameters:
+            ///   - adultAffirmed: The person affirmed they are 18 or older (text accept.adult).
+            ///   - methodAffirmed: The person agreed to accept by this method (text accept.method).
+            internal init(
+                adultAffirmed: Swift.Bool,
+                methodAffirmed: Swift.Bool
+            ) {
+                self.adultAffirmed = adultAffirmed
+                self.methodAffirmed = methodAffirmed
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case adultAffirmed = "adult_affirmed"
+                case methodAffirmed = "method_affirmed"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.adultAffirmed = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .adultAffirmed
+                )
+                self.methodAffirmed = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .methodAffirmed
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "adult_affirmed",
+                    "method_affirmed"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SendRequest`.
+        internal struct SendRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SendRequest/adult_affirmed`.
+            internal var adultAffirmed: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SendRequest/method_affirmed`.
+            internal var methodAffirmed: Swift.Bool
+            /// Needed until the invitee joins. Stored only to send them a code.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SendRequest/invitee_email`.
+            internal var inviteeEmail: Swift.String?
+            /// Creates a new `SendRequest`.
+            ///
+            /// - Parameters:
+            ///   - adultAffirmed:
+            ///   - methodAffirmed:
+            ///   - inviteeEmail: Needed until the invitee joins. Stored only to send them a code.
+            internal init(
+                adultAffirmed: Swift.Bool,
+                methodAffirmed: Swift.Bool,
+                inviteeEmail: Swift.String? = nil
+            ) {
+                self.adultAffirmed = adultAffirmed
+                self.methodAffirmed = methodAffirmed
+                self.inviteeEmail = inviteeEmail
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case adultAffirmed = "adult_affirmed"
+                case methodAffirmed = "method_affirmed"
+                case inviteeEmail = "invitee_email"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.adultAffirmed = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .adultAffirmed
+                )
+                self.methodAffirmed = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .methodAffirmed
+                )
+                self.inviteeEmail = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .inviteeEmail
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "adult_affirmed",
+                    "method_affirmed",
+                    "invitee_email"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SentAgreement`.
+        internal struct SentAgreement: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SentAgreement/agreement`.
+            internal var agreement: Components.Schemas.Agreement
+            /// - Remark: Generated from `#/components/schemas/SentAgreement/invitation`.
+            internal var invitation: Components.Schemas.Invitation?
+            /// Creates a new `SentAgreement`.
+            ///
+            /// - Parameters:
+            ///   - agreement:
+            ///   - invitation:
+            internal init(
+                agreement: Components.Schemas.Agreement,
+                invitation: Components.Schemas.Invitation? = nil
+            ) {
+                self.agreement = agreement
+                self.invitation = invitation
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case agreement
+                case invitation
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.agreement = try container.decode(
+                    Components.Schemas.Agreement.self,
+                    forKey: .agreement
+                )
+                self.invitation = try container.decodeIfPresent(
+                    Components.Schemas.Invitation.self,
+                    forKey: .invitation
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "agreement",
+                    "invitation"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Invitation`.
+        internal struct Invitation: Codable, Hashable, Sendable {
+            /// A secret for the share link. It is shown once and never stored in readable form.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Invitation/token`.
+            internal var token: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Invitation/expires_at`.
+            internal var expiresAt: Foundation.Date
+            /// Creates a new `Invitation`.
+            ///
+            /// - Parameters:
+            ///   - token: A secret for the share link. It is shown once and never stored in readable form.
+            ///   - expiresAt:
+            internal init(
+                token: Swift.String,
+                expiresAt: Foundation.Date
+            ) {
+                self.token = token
+                self.expiresAt = expiresAt
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case token
+                case expiresAt = "expires_at"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.token = try container.decode(
+                    Swift.String.self,
+                    forKey: .token
+                )
+                self.expiresAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .expiresAt
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "token",
+                    "expires_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/InvitationNotice`.
+        internal struct InvitationNotice: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/InvitationNotice/state`.
+            internal enum StatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case open = "open"
+                case closed = "closed"
+            }
+            /// - Remark: Generated from `#/components/schemas/InvitationNotice/state`.
+            internal var state: Components.Schemas.InvitationNotice.StatePayload
+            /// A masked form of the invited email, so the holder knows where the code goes.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InvitationNotice/email_hint`.
+            internal var emailHint: Swift.String
+            /// Only for someone who proved control of the invited email.
+            ///
+            /// - Remark: Generated from `#/components/schemas/InvitationNotice/agreement_id`.
+            internal var agreementId: Swift.String?
+            /// Creates a new `InvitationNotice`.
+            ///
+            /// - Parameters:
+            ///   - state:
+            ///   - emailHint: A masked form of the invited email, so the holder knows where the code goes.
+            ///   - agreementId: Only for someone who proved control of the invited email.
+            internal init(
+                state: Components.Schemas.InvitationNotice.StatePayload,
+                emailHint: Swift.String,
+                agreementId: Swift.String? = nil
+            ) {
+                self.state = state
+                self.emailHint = emailHint
+                self.agreementId = agreementId
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case state
+                case emailHint = "email_hint"
+                case agreementId = "agreement_id"
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.state = try container.decode(
+                    Components.Schemas.InvitationNotice.StatePayload.self,
+                    forKey: .state
+                )
+                self.emailHint = try container.decode(
+                    Swift.String.self,
+                    forKey: .emailHint
+                )
+                self.agreementId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .agreementId
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "state",
+                    "email_hint",
+                    "agreement_id"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ReportRequest`.
+        internal struct ReportRequest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ReportRequest/reason`.
+            internal enum ReasonPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case spam = "spam"
+                case abuse = "abuse"
+                case scam = "scam"
+                case other = "other"
+            }
+            /// - Remark: Generated from `#/components/schemas/ReportRequest/reason`.
+            internal var reason: Components.Schemas.ReportRequest.ReasonPayload
+            /// Creates a new `ReportRequest`.
+            ///
+            /// - Parameters:
+            ///   - reason:
+            internal init(reason: Components.Schemas.ReportRequest.ReasonPayload) {
+                self.reason = reason
+            }
+            internal enum CodingKeys: String, CodingKey {
+                case reason
+            }
+            internal init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.reason = try container.decode(
+                    Components.Schemas.ReportRequest.ReasonPayload.self,
+                    forKey: .reason
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "reason"
                 ])
             }
         }

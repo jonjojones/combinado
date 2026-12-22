@@ -95,10 +95,17 @@ private actor Revoked {
 private struct FakeService: AuthServicing {
     var result: SessionCheck = .valid
     var delay: Duration = .zero
+    var answerDelay: Duration = .zero
     var revoked = Revoked()
 
-    func start(email: String) async throws(AuthError) -> PendingCode { PendingCode(challengeID: "id", minutes: 10) }
-    func finish(challengeID: String, code: String) async throws(AuthError) -> String { "new" }
+    func start(email: String) async throws(AuthError) -> PendingCode {
+        try? await Task.sleep(for: answerDelay)
+        return PendingCode(challengeID: "id", minutes: 10)
+    }
+    func finish(challengeID: String, code: String) async throws(AuthError) -> String {
+        try? await Task.sleep(for: answerDelay)
+        return "new"
+    }
     func check(token: String) async -> SessionCheck {
         try? await Task.sleep(for: delay)
         return result
@@ -130,6 +137,34 @@ private struct FakeService: AuthServicing {
     await model.enter(code: "123456")
     await check.value
     #expect(model.account == .signedIn && store.token == "new")
+}
+
+@MainActor
+@Test func cancelWhileCheckingTheCodeStoresNothingAndRevokes() async throws {
+    let store = FakeStore()
+    let service = FakeService(answerDelay: .milliseconds(300))
+    let slow = AuthModel(service: service, store: store)
+    await slow.refresh()
+    slow.beginSignIn()
+    await slow.sendCode(to: "a@example.com")
+    let entering = Task { await slow.enter(code: "123456") }
+    try await Task.sleep(for: .milliseconds(50))
+    slow.cancelSignIn() // also what a swipe-down does, through the sheet's onDismiss
+    await entering.value
+    #expect(slow.account == .signedOut && !slow.showingSignIn && store.token == nil)
+    #expect(await service.revoked.tokens == ["new"])
+}
+
+@MainActor
+@Test func lateCodeRequestAfterCancelLeavesNoPendingCode() async throws {
+    let model = AuthModel(service: FakeService(answerDelay: .milliseconds(200)), store: FakeStore())
+    model.beginSignIn()
+    let sending = Task { await model.sendCode(to: "a@example.com") }
+    try await Task.sleep(for: .milliseconds(50))
+    model.cancelSignIn()
+    model.beginSignIn()
+    await sending.value
+    #expect(model.pending == nil && !model.busy)
 }
 
 @MainActor

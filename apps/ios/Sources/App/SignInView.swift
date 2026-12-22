@@ -20,7 +20,7 @@ struct SignInView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(Copy.text(.authCancel)) { model.showingSignIn = false }
+                    Button(Copy.text(.authCancel), action: model.cancelSignIn)
                 }
             }
             .onChange(of: model.error) { _, error in
