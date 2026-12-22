@@ -1,6 +1,11 @@
 package agreement
 
-import "time"
+import (
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
 
 // View is everything one participant may see, and nothing more.
 type View struct {
@@ -93,4 +98,84 @@ func (a *Agreement) ViewFor(actor ID, now time.Time) (View, error) {
 		out.Events = append(out.Events, item)
 	}
 	return out, nil
+}
+
+// Summary is one line of a person's list. It is derived from their View, so it shows nothing more.
+type Summary struct {
+	ID            ID
+	Role          Role
+	State         State
+	ChangePending bool
+	NeedsResponse bool
+	Title         string
+	OtherName     string
+	UpdatedAt     time.Time
+}
+
+const titleLength = 80
+
+// ChangePending says an active agreement has a proposed change waiting for a response.
+func (v View) ChangePending() bool {
+	return v.State == StateActive && slices.ContainsFunc(v.Versions, func(x VersionView) bool {
+		return x.State == VersionSent
+	})
+}
+
+// NeedsResponse says an offer is open and this person has not accepted it.
+func (v View) NeedsResponse() bool {
+	return slices.ContainsFunc(v.Versions, func(x VersionView) bool {
+		return x.State == VersionSent && !slices.Contains(x.AcceptedBy, v.Role)
+	})
+}
+
+// Summarize describes the agreement by the terms this person is most likely thinking of:
+// their own draft, else the open offer, else the active version, else the latest one.
+func (v View) Summarize() Summary {
+	out := Summary{
+		ID: v.ID, Role: v.Role, State: v.State,
+		ChangePending: v.ChangePending(), NeedsResponse: v.NeedsResponse(),
+	}
+	var pick *VersionView
+	rank := func(x VersionView) int {
+		switch x.State {
+		case VersionDraft:
+			return 4
+		case VersionSent:
+			return 3
+		case VersionActive:
+			return 2
+		case VersionDiscarded:
+			return 0
+		}
+		return 1
+	}
+	for i := range v.Versions {
+		x := &v.Versions[i]
+		if pick == nil || rank(*x) > rank(*pick) || rank(*x) == rank(*pick) && x.Number > pick.Number {
+			pick = x
+		}
+	}
+	if pick != nil && pick.ContentAvailable {
+		out.Title = firstLine(pick.Terms.What, titleLength)
+		out.OtherName = pick.Terms.InviteeName
+		if v.Role == RoleInvitee {
+			out.OtherName = pick.Terms.CreatorName
+		}
+	}
+	for _, e := range v.Events {
+		if e.At.After(out.UpdatedAt) {
+			out.UpdatedAt = e.At
+		}
+	}
+	return out
+}
+
+func firstLine(s string, limit int) string {
+	line, _, _ := strings.Cut(s, "\n")
+	line = strings.TrimSpace(line)
+	if utf8.RuneCountInString(line) <= limit {
+		return line
+	}
+	r := []rune(line)
+	return strings.TrimSpace(string(r[:limit-1])) + "…"
 }

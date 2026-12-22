@@ -31,7 +31,7 @@ db-test-create: ## Create the local test database if it is missing
 
 db-test: ## Repository and schema tests (needs: make db db-test-create; adds synthetic rows)
 	cd services/api && DATABASE_URL='$(TEST_DATABASE_URL)' go run ./cmd/migrate up
-	cd services/api && TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 ./internal/postgres
+	cd services/api && TEST_DATABASE_URL='$(TEST_DATABASE_URL)' go test -race -count=1 ./internal/postgres ./internal/httpapi
 
 migrate: ## Apply migrations
 	cd services/api && go run ./cmd/migrate up

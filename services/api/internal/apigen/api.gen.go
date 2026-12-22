@@ -9,7 +9,39 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/oapi-codegen/runtime"
 )
+
+// Defines values for AgreementState.
+const (
+	AgreementStateActive             AgreementState = "active"
+	AgreementStateAwaitingAcceptance AgreementState = "awaiting_acceptance"
+	AgreementStateDeclined           AgreementState = "declined"
+	AgreementStateDraft              AgreementState = "draft"
+	AgreementStateExpired            AgreementState = "expired"
+	AgreementStateWithdrawn          AgreementState = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the AgreementState enum.
+func (e AgreementState) Valid() bool {
+	switch e {
+	case AgreementStateActive:
+		return true
+	case AgreementStateAwaitingAcceptance:
+		return true
+	case AgreementStateDeclined:
+		return true
+	case AgreementStateDraft:
+		return true
+	case AgreementStateExpired:
+		return true
+	case AgreementStateWithdrawn:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for ChannelKind.
 const (
@@ -44,6 +76,81 @@ func (e DependencyStatus) Valid() bool {
 	}
 }
 
+// Defines values for EventType.
+const (
+	AgreementCreated  EventType = "agreement_created"
+	ContentErased     EventType = "content_erased"
+	ContentRestricted EventType = "content_restricted"
+	DraftDiscarded    EventType = "draft_discarded"
+	DraftStarted      EventType = "draft_started"
+	VersionAccepted   EventType = "version_accepted"
+	VersionActivated  EventType = "version_activated"
+	VersionDeclined   EventType = "version_declined"
+	VersionExpired    EventType = "version_expired"
+	VersionReplaced   EventType = "version_replaced"
+	VersionSent       EventType = "version_sent"
+	VersionSuperseded EventType = "version_superseded"
+	VersionWithdrawn  EventType = "version_withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the EventType enum.
+func (e EventType) Valid() bool {
+	switch e {
+	case AgreementCreated:
+		return true
+	case ContentErased:
+		return true
+	case ContentRestricted:
+		return true
+	case DraftDiscarded:
+		return true
+	case DraftStarted:
+		return true
+	case VersionAccepted:
+		return true
+	case VersionActivated:
+		return true
+	case VersionDeclined:
+		return true
+	case VersionExpired:
+		return true
+	case VersionReplaced:
+		return true
+	case VersionSent:
+		return true
+	case VersionSuperseded:
+		return true
+	case VersionWithdrawn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FieldProblemProblem.
+const (
+	Invalid           FieldProblemProblem = "invalid"
+	InvalidCharacters FieldProblemProblem = "invalid_characters"
+	Required          FieldProblemProblem = "required"
+	TooLong           FieldProblemProblem = "too_long"
+)
+
+// Valid indicates whether the value is a known member of the FieldProblemProblem enum.
+func (e FieldProblemProblem) Valid() bool {
+	switch e {
+	case Invalid:
+		return true
+	case InvalidCharacters:
+		return true
+	case Required:
+		return true
+	case TooLong:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthStatus.
 const (
 	Degraded HealthStatus = "degraded"
@@ -60,6 +167,160 @@ func (e HealthStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// Defines values for InvitationNoticeState.
+const (
+	Closed InvitationNoticeState = "closed"
+	Open   InvitationNoticeState = "open"
+)
+
+// Valid indicates whether the value is a known member of the InvitationNoticeState enum.
+func (e InvitationNoticeState) Valid() bool {
+	switch e {
+	case Closed:
+		return true
+	case Open:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportRequestReason.
+const (
+	Abuse ReportRequestReason = "abuse"
+	Other ReportRequestReason = "other"
+	Scam  ReportRequestReason = "scam"
+	Spam  ReportRequestReason = "spam"
+)
+
+// Valid indicates whether the value is a known member of the ReportRequestReason enum.
+func (e ReportRequestReason) Valid() bool {
+	switch e {
+	case Abuse:
+		return true
+	case Other:
+		return true
+	case Scam:
+		return true
+	case Spam:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for Role.
+const (
+	Creator Role = "creator"
+	Invitee Role = "invitee"
+)
+
+// Valid indicates whether the value is a known member of the Role enum.
+func (e Role) Valid() bool {
+	switch e {
+	case Creator:
+		return true
+	case Invitee:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VersionState.
+const (
+	VersionStateActive     VersionState = "active"
+	VersionStateDeclined   VersionState = "declined"
+	VersionStateDiscarded  VersionState = "discarded"
+	VersionStateDraft      VersionState = "draft"
+	VersionStateExpired    VersionState = "expired"
+	VersionStateReplaced   VersionState = "replaced"
+	VersionStateSent       VersionState = "sent"
+	VersionStateSuperseded VersionState = "superseded"
+	VersionStateWithdrawn  VersionState = "withdrawn"
+)
+
+// Valid indicates whether the value is a known member of the VersionState enum.
+func (e VersionState) Valid() bool {
+	switch e {
+	case VersionStateActive:
+		return true
+	case VersionStateDeclined:
+		return true
+	case VersionStateDiscarded:
+		return true
+	case VersionStateDraft:
+		return true
+	case VersionStateExpired:
+		return true
+	case VersionStateReplaced:
+		return true
+	case VersionStateSent:
+		return true
+	case VersionStateSuperseded:
+		return true
+	case VersionStateWithdrawn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Affirmation defines model for Affirmation.
+type Affirmation struct {
+	// AdultAffirmed The person affirmed they are 18 or older (text accept.adult).
+	AdultAffirmed bool `json:"adult_affirmed"`
+
+	// MethodAffirmed The person agreed to accept by this method (text accept.method).
+	MethodAffirmed bool `json:"method_affirmed"`
+}
+
+// Agreement defines model for Agreement.
+type Agreement struct {
+	// Blocked Only ever true for the invitee who blocked the creator.
+	Blocked bool `json:"blocked"`
+
+	// ChangePending An active agreement with a proposed change waiting for a response.
+	ChangePending bool    `json:"change_pending"`
+	Events        []Event `json:"events"`
+	Id            string  `json:"id"`
+
+	// InviteeJoined The invitee has proved control of the invited email.
+	InviteeJoined bool `json:"invitee_joined"`
+	Role          Role `json:"role"`
+
+	// State Provisional names until counsel reviews them (D5).
+	State      AgreementState `json:"state"`
+	TemplateId *string        `json:"template_id,omitempty"`
+	Versions   []Version      `json:"versions"`
+}
+
+// AgreementList defines model for AgreementList.
+type AgreementList struct {
+	Items []AgreementSummary `json:"items"`
+}
+
+// AgreementState Provisional names until counsel reviews them (D5).
+type AgreementState string
+
+// AgreementSummary defines model for AgreementSummary.
+type AgreementSummary struct {
+	ChangePending bool   `json:"change_pending"`
+	Id            string `json:"id"`
+
+	// NeedsResponse An offer is waiting for this person's answer.
+	NeedsResponse bool   `json:"needs_response"`
+	OtherName     string `json:"other_name"`
+	Role          Role   `json:"role"`
+
+	// State Provisional names until counsel reviews them (D5).
+	State AgreementState `json:"state"`
+
+	// Title The start of "what", from the latest version this person can see.
+	Title     string    `json:"title"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // Challenge defines model for Challenge.
@@ -98,10 +359,35 @@ type EmailChallengeRequest struct {
 // Error defines model for Error.
 type Error struct {
 	// Code Stable machine-readable code. Clients localize from this, never from message.
-	Code      string `json:"code"`
-	Message   string `json:"message"`
-	RequestId string `json:"request_id"`
+	Code string `json:"code"`
+
+	// Fields For invalid_terms, which fields need attention. Never echoes what was typed.
+	Fields    *[]FieldProblem `json:"fields,omitempty"`
+	Message   string          `json:"message"`
+	RequestId string          `json:"request_id"`
 }
+
+// Event defines model for Event.
+type Event struct {
+	Actor     *Role     `json:"actor,omitempty"`
+	At        time.Time `json:"at"`
+	Seq       int       `json:"seq"`
+	Type      EventType `json:"type"`
+	VersionId string    `json:"version_id"`
+}
+
+// EventType defines model for EventType.
+type EventType string
+
+// FieldProblem defines model for FieldProblem.
+type FieldProblem struct {
+	// Field A Terms property name.
+	Field   string              `json:"field"`
+	Problem FieldProblemProblem `json:"problem"`
+}
+
+// FieldProblemProblem defines model for FieldProblem.Problem.
+type FieldProblemProblem string
 
 // Health defines model for Health.
 type Health struct {
@@ -113,6 +399,62 @@ type Health struct {
 // HealthStatus defines model for HealthStatus.
 type HealthStatus string
 
+// Invitation defines model for Invitation.
+type Invitation struct {
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// Token A secret for the share link. It is shown once and never stored in readable form.
+	Token string `json:"token"`
+}
+
+// InvitationNotice defines model for InvitationNotice.
+type InvitationNotice struct {
+	// AgreementId Only for someone who proved control of the invited email.
+	AgreementId *string `json:"agreement_id,omitempty"`
+
+	// EmailHint A masked form of the invited email, so the holder knows where the code goes.
+	EmailHint string                `json:"email_hint"`
+	State     InvitationNoticeState `json:"state"`
+}
+
+// InvitationNoticeState defines model for InvitationNotice.State.
+type InvitationNoticeState string
+
+// NewAgreement defines model for NewAgreement.
+type NewAgreement struct {
+	// TemplateId Optional, lowercase letters, digits and underscores. Not a category.
+	TemplateId *string `json:"template_id,omitempty"`
+
+	// Terms What both people accept. There is deliberately no category, rate, interest, penalty or index. Empty strings mean "not filled in yet".
+	Terms Terms `json:"terms"`
+}
+
+// ReportRequest defines model for ReportRequest.
+type ReportRequest struct {
+	Reason ReportRequestReason `json:"reason"`
+}
+
+// ReportRequestReason defines model for ReportRequest.Reason.
+type ReportRequestReason string
+
+// Role defines model for Role.
+type Role string
+
+// SendRequest defines model for SendRequest.
+type SendRequest struct {
+	AdultAffirmed bool `json:"adult_affirmed"`
+
+	// InviteeEmail Needed until the invitee joins. Stored only to send them a code.
+	InviteeEmail   *string `json:"invitee_email,omitempty"`
+	MethodAffirmed bool    `json:"method_affirmed"`
+}
+
+// SentAgreement defines model for SentAgreement.
+type SentAgreement struct {
+	Agreement  Agreement   `json:"agreement"`
+	Invitation *Invitation `json:"invitation,omitempty"`
+}
+
 // Session defines model for Session.
 type Session struct {
 	AccountId string    `json:"account_id"`
@@ -123,14 +465,133 @@ type Session struct {
 	VerifiedChannel ChannelKind `json:"verified_channel"`
 }
 
+// Terms What both people accept. There is deliberately no category, rate, interest, penalty or index. Empty strings mean "not filled in yet".
+type Terms struct {
+	// AmountCents A fixed amount in centavos, 0 for none. A record only; no money moves.
+	AmountCents int64 `json:"amount_cents"`
+
+	// CreatorName Up to 80 characters.
+	CreatorName string `json:"creator_name"`
+
+	// Currency "BRL" with an amount, otherwise "".
+	Currency string `json:"currency"`
+
+	// DoneWhen How both will know it is done. Up to 500 characters.
+	DoneWhen string `json:"done_when"`
+
+	// Due "" (not chosen), "date" or "no_date". Must be chosen to send.
+	Due string `json:"due"`
+
+	// DueDate YYYY-MM-DD when due is "date", otherwise "".
+	DueDate string `json:"due_date"`
+
+	// InviteeName Up to 80 characters.
+	InviteeName string `json:"invitee_name"`
+
+	// What Up to 2000 characters. Line breaks allowed.
+	What string `json:"what"`
+}
+
+// Version defines model for Version.
+type Version struct {
+	AcceptedBy []Role `json:"accepted_by"`
+	Author     Role   `json:"author"`
+
+	// BaseId The version a proposed change is based on.
+	BaseId           *string `json:"base_id,omitempty"`
+	ContentAvailable bool    `json:"content_available"`
+
+	// CreatedAt Only for the caller's own versions; drafting is private.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	Id        string     `json:"id"`
+
+	// Number 0 for a draft, which only its author can see.
+	Number int          `json:"number"`
+	SentAt *time.Time   `json:"sent_at,omitempty"`
+	State  VersionState `json:"state"`
+
+	// Terms What both people accept. There is deliberately no category, rate, interest, penalty or index. Empty strings mean "not filled in yet".
+	Terms *Terms `json:"terms,omitempty"`
+}
+
+// VersionState defines model for VersionState.
+type VersionState string
+
+// AgreementId defines model for AgreementId.
+type AgreementId = string
+
+// InvitationToken defines model for InvitationToken.
+type InvitationToken = string
+
+// VersionId defines model for VersionId.
+type VersionId = string
+
+// CreateAgreementJSONRequestBody defines body for CreateAgreement for application/json ContentType.
+type CreateAgreementJSONRequestBody = NewAgreement
+
+// ReportAgreementJSONRequestBody defines body for ReportAgreement for application/json ContentType.
+type ReportAgreementJSONRequestBody = ReportRequest
+
+// AcceptVersionJSONRequestBody defines body for AcceptVersion for application/json ContentType.
+type AcceptVersionJSONRequestBody = Affirmation
+
+// SendVersionJSONRequestBody defines body for SendVersion for application/json ContentType.
+type SendVersionJSONRequestBody = SendRequest
+
+// EditDraftJSONRequestBody defines body for EditDraft for application/json ContentType.
+type EditDraftJSONRequestBody = Terms
+
 // CreateEmailChallengeJSONRequestBody defines body for CreateEmailChallenge for application/json ContentType.
 type CreateEmailChallengeJSONRequestBody = EmailChallengeRequest
 
 // CreateSessionJSONRequestBody defines body for CreateSession for application/json ContentType.
 type CreateSessionJSONRequestBody = CreateSessionRequest
 
+// ReportInvitationJSONRequestBody defines body for ReportInvitation for application/json ContentType.
+type ReportInvitationJSONRequestBody = ReportRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// ListAgreements The agreements the signed-in person takes part in, newest activity first
+	// (GET /v1/agreements)
+	ListAgreements(w http.ResponseWriter, r *http.Request)
+	// CreateAgreement Start an agreement as a private draft. Nothing is sent.
+	// (POST /v1/agreements)
+	CreateAgreement(w http.ResponseWriter, r *http.Request)
+	// GetAgreement Everything this participant may see. Looking is never recorded or treated as acceptance.
+	// (GET /v1/agreements/{agreementId})
+	GetAgreement(w http.ResponseWriter, r *http.Request, agreementId AgreementId)
+	// UnblockCreator For the invitee, undo a block
+	// (DELETE /v1/agreements/{agreementId}/block)
+	UnblockCreator(w http.ResponseWriter, r *http.Request, agreementId AgreementId)
+	// BlockCreator For the invitee: stop new invitations from this agreement's creator to the invited email. It does not change or hide this agreement.
+	// (PUT /v1/agreements/{agreementId}/block)
+	BlockCreator(w http.ResponseWriter, r *http.Request, agreementId AgreementId)
+	// StartDraft Get a private draft to propose a change, based on what is on the table now. Returns the existing draft if it is still current.
+	// (POST /v1/agreements/{agreementId}/drafts)
+	StartDraft(w http.ResponseWriter, r *http.Request, agreementId AgreementId)
+	// RenewInvitation For the creator who lost the link: replace the invitation with a new token for the same email. Earlier links stop working.
+	// (POST /v1/agreements/{agreementId}/invitation)
+	RenewInvitation(w http.ResponseWriter, r *http.Request, agreementId AgreementId)
+	// ReportAgreement Report an agreement privately for review. The other person is not told.
+	// (POST /v1/agreements/{agreementId}/reports)
+	ReportAgreement(w http.ResponseWriter, r *http.Request, agreementId AgreementId)
+	// AcceptVersion Record the caller's explicit acceptance of this exact version. It becomes active only when both people have accepted it. Control of the email is not proof of identity.
+	// (POST /v1/agreements/{agreementId}/versions/{versionId}/accept)
+	AcceptVersion(w http.ResponseWriter, r *http.Request, agreementId AgreementId, versionId VersionId)
+	// DeclineVersion Decline an offer made to the caller. No reason is needed.
+	// (POST /v1/agreements/{agreementId}/versions/{versionId}/decline)
+	DeclineVersion(w http.ResponseWriter, r *http.Request, agreementId AgreementId, versionId VersionId)
+	// SendVersion Freeze the caller's draft, record the caller's own explicit acceptance of it, and open it for the other person. Before the invitee has joined, this needs the invitee's email and returns a new invitation token, shown only here.
+	// (POST /v1/agreements/{agreementId}/versions/{versionId}/send)
+	SendVersion(w http.ResponseWriter, r *http.Request, agreementId AgreementId, versionId VersionId)
+	// EditDraft Replace the terms of the caller's own draft. Gaps are allowed until it is sent.
+	// (PUT /v1/agreements/{agreementId}/versions/{versionId}/terms)
+	EditDraft(w http.ResponseWriter, r *http.Request, agreementId AgreementId, versionId VersionId)
+	// WithdrawVersion Withdraw an offer the caller made, before it is active
+	// (POST /v1/agreements/{agreementId}/versions/{versionId}/withdraw)
+	WithdrawVersion(w http.ResponseWriter, r *http.Request, agreementId AgreementId, versionId VersionId)
 	// CreateEmailChallenge Send a one-time code to an email address
 	// (POST /v1/auth/email/challenges)
 	CreateEmailChallenge(w http.ResponseWriter, r *http.Request)
@@ -140,6 +601,15 @@ type ServerInterface interface {
 	// GetHealth Service and database health
 	// (GET /v1/health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// GetInvitation The notice for a link holder, without any terms. With the bearer token of someone who has proved control of the invited email, it also names the agreement to open.
+	// (GET /v1/invitations/{token})
+	GetInvitation(w http.ResponseWriter, r *http.Request, token InvitationToken)
+	// CreateInvitationChallenge Send a one-time code to the invited email, which the link holder never types or sees. Finish with createSession, as for sign-in.
+	// (POST /v1/invitations/{token}/challenges)
+	CreateInvitationChallenge(w http.ResponseWriter, r *http.Request, token InvitationToken)
+	// ReportInvitation Anyone holding a link may report it privately, without a code or an account
+	// (POST /v1/invitations/{token}/reports)
+	ReportInvitation(w http.ResponseWriter, r *http.Request, token InvitationToken)
 	// RevokeSession Sign out by revoking the current session
 	// (DELETE /v1/session)
 	RevokeSession(w http.ResponseWriter, r *http.Request)
@@ -156,6 +626,365 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// ListAgreements operation middleware
+func (siw *ServerInterfaceWrapper) ListAgreements(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAgreements(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateAgreement operation middleware
+func (siw *ServerInterfaceWrapper) CreateAgreement(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateAgreement(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAgreement operation middleware
+func (siw *ServerInterfaceWrapper) GetAgreement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAgreement(w, r, agreementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UnblockCreator operation middleware
+func (siw *ServerInterfaceWrapper) UnblockCreator(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UnblockCreator(w, r, agreementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// BlockCreator operation middleware
+func (siw *ServerInterfaceWrapper) BlockCreator(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.BlockCreator(w, r, agreementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartDraft operation middleware
+func (siw *ServerInterfaceWrapper) StartDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartDraft(w, r, agreementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RenewInvitation operation middleware
+func (siw *ServerInterfaceWrapper) RenewInvitation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RenewInvitation(w, r, agreementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReportAgreement operation middleware
+func (siw *ServerInterfaceWrapper) ReportAgreement(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReportAgreement(w, r, agreementId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AcceptVersion operation middleware
+func (siw *ServerInterfaceWrapper) AcceptVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "versionId" -------------
+	var versionId VersionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "versionId", r.PathValue("versionId"), &versionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "versionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AcceptVersion(w, r, agreementId, versionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeclineVersion operation middleware
+func (siw *ServerInterfaceWrapper) DeclineVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "versionId" -------------
+	var versionId VersionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "versionId", r.PathValue("versionId"), &versionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "versionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeclineVersion(w, r, agreementId, versionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SendVersion operation middleware
+func (siw *ServerInterfaceWrapper) SendVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "versionId" -------------
+	var versionId VersionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "versionId", r.PathValue("versionId"), &versionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "versionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SendVersion(w, r, agreementId, versionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EditDraft operation middleware
+func (siw *ServerInterfaceWrapper) EditDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "versionId" -------------
+	var versionId VersionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "versionId", r.PathValue("versionId"), &versionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "versionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EditDraft(w, r, agreementId, versionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// WithdrawVersion operation middleware
+func (siw *ServerInterfaceWrapper) WithdrawVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "agreementId" -------------
+	var agreementId AgreementId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "agreementId", r.PathValue("agreementId"), &agreementId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "agreementId", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "versionId" -------------
+	var versionId VersionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "versionId", r.PathValue("versionId"), &versionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "versionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.WithdrawVersion(w, r, agreementId, versionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // CreateEmailChallenge operation middleware
 func (siw *ServerInterfaceWrapper) CreateEmailChallenge(w http.ResponseWriter, r *http.Request) {
@@ -190,6 +1019,84 @@ func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetInvitation operation middleware
+func (siw *ServerInterfaceWrapper) GetInvitation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "token" -------------
+	var token InvitationToken
+
+	err = runtime.BindStyledParameterWithOptions("simple", "token", r.PathValue("token"), &token, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetInvitation(w, r, token)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateInvitationChallenge operation middleware
+func (siw *ServerInterfaceWrapper) CreateInvitationChallenge(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "token" -------------
+	var token InvitationToken
+
+	err = runtime.BindStyledParameterWithOptions("simple", "token", r.PathValue("token"), &token, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateInvitationChallenge(w, r, token)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ReportInvitation operation middleware
+func (siw *ServerInterfaceWrapper) ReportInvitation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "token" -------------
+	var token InvitationToken
+
+	err = runtime.BindStyledParameterWithOptions("simple", "token", r.PathValue("token"), &token, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ReportInvitation(w, r, token)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -352,6 +1259,22 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/auth/email/sessions", wrapper.CreateSession)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/session", wrapper.RevokeSession)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/session", wrapper.GetSession)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/agreements", wrapper.ListAgreements)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements", wrapper.CreateAgreement)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/agreements/{agreementId}", wrapper.GetAgreement)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/drafts", wrapper.StartDraft)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/v1/agreements/{agreementId}/versions/{versionId}/terms", wrapper.EditDraft)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/versions/{versionId}/send", wrapper.SendVersion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/versions/{versionId}/accept", wrapper.AcceptVersion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/versions/{versionId}/decline", wrapper.DeclineVersion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/versions/{versionId}/withdraw", wrapper.WithdrawVersion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/invitation", wrapper.RenewInvitation)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/agreements/{agreementId}/block", wrapper.UnblockCreator)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/v1/agreements/{agreementId}/block", wrapper.BlockCreator)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/agreements/{agreementId}/reports", wrapper.ReportAgreement)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/invitations/{token}", wrapper.GetInvitation)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/invitations/{token}/challenges", wrapper.CreateInvitationChallenge)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/invitations/{token}/reports", wrapper.ReportInvitation)
 
 	return m
 }

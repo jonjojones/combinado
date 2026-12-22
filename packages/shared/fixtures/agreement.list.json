@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "6f1c2a8e-0b5d-4c3e-9a71-2d4e5f6a7b8c",
+      "role": "creator",
+      "state": "active",
+      "change_pending": true,
+      "needs_response": true,
+      "title": "Bruno cuida do gato da Ana de 2 a 10 de janeiro.",
+      "other_name": "Bruno",
+      "updated_at": "2026-12-21T09:05:00Z"
+    },
+    {
+      "id": "7a2d3b9f-1c6e-4d4f-8b82-3e5f6a7b8c9d",
+      "role": "creator",
+      "state": "draft",
+      "change_pending": false,
+      "needs_response": false,
+      "title": "",
+      "other_name": "",
+      "updated_at": "2026-12-22T10:00:00Z"
+    }
+  ]
+}

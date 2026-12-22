@@ -136,3 +136,20 @@ func TestPanicIsRedacted(t *testing.T) {
 		t.Fatal("panic was not redacted")
 	}
 }
+
+// The agreement fixtures are what every client decodes; they must match the contract exactly.
+func TestAgreementFixturesMatchTheContract(t *testing.T) {
+	a := fixture[apigen.Agreement](t, "agreement.json")
+	if len(a.Versions) != 2 || a.Versions[1].BaseId == nil || a.Events[0].Actor == nil {
+		t.Fatalf("got %+v", a)
+	}
+	if list := fixture[apigen.AgreementList](t, "agreement.list.json"); len(list.Items) != 2 {
+		t.Fatalf("got %+v", list)
+	}
+	if sent := fixture[apigen.SentAgreement](t, "agreement.sent.json"); sent.Invitation == nil {
+		t.Fatalf("got %+v", sent)
+	}
+	if e := fixture[apigen.Error](t, "error.invalid_terms.json"); e.Fields == nil || len(*e.Fields) != 2 {
+		t.Fatalf("got %+v", e)
+	}
+}

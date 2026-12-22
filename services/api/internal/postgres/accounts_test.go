@@ -1,12 +1,8 @@
 package postgres
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
-	"log/slog"
-	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -16,8 +12,6 @@ import (
 
 	"agreements/api/internal/account"
 	"agreements/api/internal/agreement"
-	"agreements/api/internal/apigen"
-	"agreements/api/internal/httpapi"
 )
 
 type capture struct {
@@ -320,58 +314,5 @@ func TestNothingReadableIsStored(t *testing.T) {
 	check(t, f.pool.QueryRow(f.ctx, `SELECT code_mac IS NOT NULL FROM app.sign_in_challenges WHERE id = $1`, doneID).Scan(&keptMAC))
 	if keptMAC {
 		t.Fatal("a used code's verifier was kept")
-	}
-}
-
-func TestSignInOverHTTP(t *testing.T) {
-	f := newAuth(t)
-	var app, access bytes.Buffer
-	h := httpapi.New(f.pool, f.auth, httpapi.Logs{
-		App:    slog.New(slog.NewJSONHandler(&app, nil)),
-		Access: slog.New(slog.NewJSONHandler(&access, nil)),
-	})
-	call := func(method, path, body, token string, want int, out any) {
-		t.Helper()
-		r := httptest.NewRequest(method, path, strings.NewReader(body))
-		r.Header.Set("Content-Type", "application/json")
-		if token != "" {
-			r.Header.Set("Authorization", "Bearer "+token)
-		}
-		w := httptest.NewRecorder()
-		h.ServeHTTP(w, r)
-		if w.Code != want {
-			t.Fatalf("%s %s: got %d %s", method, path, w.Code, w.Body)
-		}
-		if w.Header().Get("Cache-Control") != "no-store" {
-			t.Fatal("cacheable response")
-		}
-		if out != nil {
-			check(t, json.Unmarshal(w.Body.Bytes(), out))
-		}
-	}
-
-	var challenge apigen.Challenge
-	call("POST", "/v1/auth/email/challenges", `{"email":"`+f.email+`"}`, "", 202, &challenge)
-	code := f.mail.code
-	var apiErr apigen.Error
-	call("POST", "/v1/auth/email/sessions", `{"challenge_id":"`+challenge.ChallengeId+`","code":"`+wrongCode(code)+`"}`, "", 401, &apiErr)
-	if apiErr.Code != "invalid_code" {
-		t.Fatalf("got %s", apiErr.Code)
-	}
-	var created apigen.CreatedSession
-	call("POST", "/v1/auth/email/sessions", `{"challenge_id":"`+challenge.ChallengeId+`","code":"`+code+`"}`, "", 201, &created)
-	var session apigen.Session
-	call("GET", "/v1/session", "", created.Token, 200, &session)
-	if session != created.Session || session.VerifiedAt.Nanosecond() != 0 {
-		t.Fatalf("got %+v", session)
-	}
-	call("DELETE", "/v1/session", "", created.Token, 204, nil)
-	call("GET", "/v1/session", "", created.Token, 401, &apiErr)
-
-	logs := app.String() + access.String()
-	for _, private := range []string{f.email, created.Token, challenge.ChallengeId, `"` + code + `"`} {
-		if strings.Contains(logs, private) {
-			t.Fatalf("logged %q", private)
-		}
 	}
 }
