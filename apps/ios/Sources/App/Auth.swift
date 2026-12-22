@@ -98,7 +98,7 @@ struct APIAuthService: AuthServicing {
     }
 }
 
-private struct BearerMiddleware: ClientMiddleware {
+struct BearerMiddleware: ClientMiddleware {
     let token: String
 
     func intercept(
