@@ -14,7 +14,9 @@ struct AgreementsApp: App {
             HomeView(
                 title: config.displayName,
                 model: HealthModel(checker: APIHealthChecker(baseURL: config.apiBaseURL)),
-                auth: AuthModel(service: APIAuthService(baseURL: config.apiBaseURL), store: sessions)
+                auth: AuthModel(service: APIAuthService(baseURL: config.apiBaseURL), store: sessions),
+                agreements: AgreementListModel(service: APIAgreementsService(
+                    baseURL: config.apiBaseURL, webURL: config.webBaseURL, store: sessions))
             )
             .environment(\.locale, Locale(identifier: "pt_BR"))
         }

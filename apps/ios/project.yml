@@ -43,6 +43,7 @@ targets:
         CFBundleDevelopmentRegion: pt-BR
         CFBundleLocalizations: [pt-BR]
         APIBaseURL: $(API_BASE_URL)
+        WebBaseURL: $(WEB_BASE_URL)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

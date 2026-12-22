@@ -66,3 +66,10 @@ final class HealthModel {
         state = await checker.check()
     }
 }
+
+extension HealthState {
+    var isOK: Bool {
+        if case .ok = self { return true }
+        return false
+    }
+}
