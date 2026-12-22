@@ -18,6 +18,10 @@ class AuthViewModel(private val model: AuthModel) : ViewModel() {
         viewModelScope.launch { model.refresh() }
     }
 
+    fun refresh() {
+        viewModelScope.launch { model.refresh() }
+    }
+
     fun begin() {
         email = ""
         code = ""

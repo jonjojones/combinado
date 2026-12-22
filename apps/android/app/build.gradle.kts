@@ -30,12 +30,14 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"" + setting("apiBaseUrlDebug") + "\"")
+            buildConfigField("String", "WEB_BASE_URL", "\"" + setting("webBaseUrlDebug") + "\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_BASE_URL", "\"" + setting("apiBaseUrlRelease") + "\"")
+            buildConfigField("String", "WEB_BASE_URL", "\"" + setting("webBaseUrlRelease") + "\"")
         }
     }
 
