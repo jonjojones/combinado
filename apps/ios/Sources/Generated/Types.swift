@@ -28,6 +28,93 @@ internal protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/session`.
     /// - Remark: Generated from `#/paths//v1/session/delete(revokeSession)`.
     func revokeSession(_ input: Operations.RevokeSession.Input) async throws -> Operations.RevokeSession.Output
+    /// The agreements the signed-in person takes part in, newest activity first
+    ///
+    /// - Remark: HTTP `GET /v1/agreements`.
+    /// - Remark: Generated from `#/paths//v1/agreements/get(listAgreements)`.
+    func listAgreements(_ input: Operations.ListAgreements.Input) async throws -> Operations.ListAgreements.Output
+    /// Start an agreement as a private draft. Nothing is sent.
+    ///
+    /// - Remark: HTTP `POST /v1/agreements`.
+    /// - Remark: Generated from `#/paths//v1/agreements/post(createAgreement)`.
+    func createAgreement(_ input: Operations.CreateAgreement.Input) async throws -> Operations.CreateAgreement.Output
+    /// Everything this participant may see. Looking is never recorded or treated as acceptance.
+    ///
+    /// - Remark: HTTP `GET /v1/agreements/{agreementId}`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/get(getAgreement)`.
+    func getAgreement(_ input: Operations.GetAgreement.Input) async throws -> Operations.GetAgreement.Output
+    /// Get a private draft to propose a change, based on what is on the table now. Returns the existing draft if it is still current.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/drafts`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/drafts/post(startDraft)`.
+    func startDraft(_ input: Operations.StartDraft.Input) async throws -> Operations.StartDraft.Output
+    /// Replace the terms of the caller's own draft. Gaps are allowed until it is sent.
+    ///
+    /// - Remark: HTTP `PUT /v1/agreements/{agreementId}/versions/{versionId}/terms`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/terms/put(editDraft)`.
+    func editDraft(_ input: Operations.EditDraft.Input) async throws -> Operations.EditDraft.Output
+    /// Freeze the caller's draft, record the caller's own explicit acceptance of it, and open it for the other person. Before the invitee has joined, this needs the invitee's email and returns a new invitation token, shown only here.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/send`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/send/post(sendVersion)`.
+    func sendVersion(_ input: Operations.SendVersion.Input) async throws -> Operations.SendVersion.Output
+    /// Record the caller's explicit acceptance of this exact version. It becomes active only when both people have accepted it. Control of the email is not proof of identity.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/accept`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/accept/post(acceptVersion)`.
+    func acceptVersion(_ input: Operations.AcceptVersion.Input) async throws -> Operations.AcceptVersion.Output
+    /// Decline an offer made to the caller. No reason is needed.
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/decline/post(declineVersion)`.
+    func declineVersion(_ input: Operations.DeclineVersion.Input) async throws -> Operations.DeclineVersion.Output
+    /// Withdraw an offer the caller made, before it is active
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/withdraw`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/withdraw/post(withdrawVersion)`.
+    func withdrawVersion(_ input: Operations.WithdrawVersion.Input) async throws -> Operations.WithdrawVersion.Output
+    /// For the creator who lost the link: replace the invitation with a new token for the same email. Earlier links stop working.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/invitation`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/invitation/post(renewInvitation)`.
+    func renewInvitation(_ input: Operations.RenewInvitation.Input) async throws -> Operations.RenewInvitation.Output
+    /// For the invitee: stop new invitations from this agreement's creator to the invited email. It does not change or hide this agreement.
+    ///
+    ///
+    /// - Remark: HTTP `PUT /v1/agreements/{agreementId}/block`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/block/put(blockCreator)`.
+    func blockCreator(_ input: Operations.BlockCreator.Input) async throws -> Operations.BlockCreator.Output
+    /// For the invitee, undo a block
+    ///
+    /// - Remark: HTTP `DELETE /v1/agreements/{agreementId}/block`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/block/delete(unblockCreator)`.
+    func unblockCreator(_ input: Operations.UnblockCreator.Input) async throws -> Operations.UnblockCreator.Output
+    /// Report an agreement privately for review. The other person is not told.
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/reports`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/reports/post(reportAgreement)`.
+    func reportAgreement(_ input: Operations.ReportAgreement.Input) async throws -> Operations.ReportAgreement.Output
+    /// The notice for a link holder, without any terms. With the bearer token of someone who has proved control of the invited email, it also names the agreement to open.
+    ///
+    ///
+    /// - Remark: HTTP `GET /v1/invitations/{token}`.
+    /// - Remark: Generated from `#/paths//v1/invitations/{token}/get(getInvitation)`.
+    func getInvitation(_ input: Operations.GetInvitation.Input) async throws -> Operations.GetInvitation.Output
+    /// Send a one-time code to the invited email, which the link holder never types or sees. Finish with createSession, as for sign-in.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/invitations/{token}/challenges`.
+    /// - Remark: Generated from `#/paths//v1/invitations/{token}/challenges/post(createInvitationChallenge)`.
+    func createInvitationChallenge(_ input: Operations.CreateInvitationChallenge.Input) async throws -> Operations.CreateInvitationChallenge.Output
+    /// Anyone holding a link may report it privately, without a code or an account
+    ///
+    /// - Remark: HTTP `POST /v1/invitations/{token}/reports`.
+    /// - Remark: Generated from `#/paths//v1/invitations/{token}/reports/post(reportInvitation)`.
+    func reportInvitation(_ input: Operations.ReportInvitation.Input) async throws -> Operations.ReportInvitation.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -78,6 +165,225 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/session/delete(revokeSession)`.
     internal func revokeSession(headers: Operations.RevokeSession.Input.Headers = .init()) async throws -> Operations.RevokeSession.Output {
         try await revokeSession(Operations.RevokeSession.Input(headers: headers))
+    }
+    /// The agreements the signed-in person takes part in, newest activity first
+    ///
+    /// - Remark: HTTP `GET /v1/agreements`.
+    /// - Remark: Generated from `#/paths//v1/agreements/get(listAgreements)`.
+    internal func listAgreements(headers: Operations.ListAgreements.Input.Headers = .init()) async throws -> Operations.ListAgreements.Output {
+        try await listAgreements(Operations.ListAgreements.Input(headers: headers))
+    }
+    /// Start an agreement as a private draft. Nothing is sent.
+    ///
+    /// - Remark: HTTP `POST /v1/agreements`.
+    /// - Remark: Generated from `#/paths//v1/agreements/post(createAgreement)`.
+    internal func createAgreement(
+        headers: Operations.CreateAgreement.Input.Headers = .init(),
+        body: Operations.CreateAgreement.Input.Body
+    ) async throws -> Operations.CreateAgreement.Output {
+        try await createAgreement(Operations.CreateAgreement.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Everything this participant may see. Looking is never recorded or treated as acceptance.
+    ///
+    /// - Remark: HTTP `GET /v1/agreements/{agreementId}`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/get(getAgreement)`.
+    internal func getAgreement(
+        path: Operations.GetAgreement.Input.Path,
+        headers: Operations.GetAgreement.Input.Headers = .init()
+    ) async throws -> Operations.GetAgreement.Output {
+        try await getAgreement(Operations.GetAgreement.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Get a private draft to propose a change, based on what is on the table now. Returns the existing draft if it is still current.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/drafts`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/drafts/post(startDraft)`.
+    internal func startDraft(
+        path: Operations.StartDraft.Input.Path,
+        headers: Operations.StartDraft.Input.Headers = .init()
+    ) async throws -> Operations.StartDraft.Output {
+        try await startDraft(Operations.StartDraft.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Replace the terms of the caller's own draft. Gaps are allowed until it is sent.
+    ///
+    /// - Remark: HTTP `PUT /v1/agreements/{agreementId}/versions/{versionId}/terms`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/terms/put(editDraft)`.
+    internal func editDraft(
+        path: Operations.EditDraft.Input.Path,
+        headers: Operations.EditDraft.Input.Headers = .init(),
+        body: Operations.EditDraft.Input.Body
+    ) async throws -> Operations.EditDraft.Output {
+        try await editDraft(Operations.EditDraft.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Freeze the caller's draft, record the caller's own explicit acceptance of it, and open it for the other person. Before the invitee has joined, this needs the invitee's email and returns a new invitation token, shown only here.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/send`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/send/post(sendVersion)`.
+    internal func sendVersion(
+        path: Operations.SendVersion.Input.Path,
+        headers: Operations.SendVersion.Input.Headers = .init(),
+        body: Operations.SendVersion.Input.Body
+    ) async throws -> Operations.SendVersion.Output {
+        try await sendVersion(Operations.SendVersion.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Record the caller's explicit acceptance of this exact version. It becomes active only when both people have accepted it. Control of the email is not proof of identity.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/accept`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/accept/post(acceptVersion)`.
+    internal func acceptVersion(
+        path: Operations.AcceptVersion.Input.Path,
+        headers: Operations.AcceptVersion.Input.Headers = .init(),
+        body: Operations.AcceptVersion.Input.Body
+    ) async throws -> Operations.AcceptVersion.Output {
+        try await acceptVersion(Operations.AcceptVersion.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Decline an offer made to the caller. No reason is needed.
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/decline`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/decline/post(declineVersion)`.
+    internal func declineVersion(
+        path: Operations.DeclineVersion.Input.Path,
+        headers: Operations.DeclineVersion.Input.Headers = .init()
+    ) async throws -> Operations.DeclineVersion.Output {
+        try await declineVersion(Operations.DeclineVersion.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Withdraw an offer the caller made, before it is active
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/versions/{versionId}/withdraw`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/versions/{versionId}/withdraw/post(withdrawVersion)`.
+    internal func withdrawVersion(
+        path: Operations.WithdrawVersion.Input.Path,
+        headers: Operations.WithdrawVersion.Input.Headers = .init()
+    ) async throws -> Operations.WithdrawVersion.Output {
+        try await withdrawVersion(Operations.WithdrawVersion.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// For the creator who lost the link: replace the invitation with a new token for the same email. Earlier links stop working.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/invitation`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/invitation/post(renewInvitation)`.
+    internal func renewInvitation(
+        path: Operations.RenewInvitation.Input.Path,
+        headers: Operations.RenewInvitation.Input.Headers = .init()
+    ) async throws -> Operations.RenewInvitation.Output {
+        try await renewInvitation(Operations.RenewInvitation.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// For the invitee: stop new invitations from this agreement's creator to the invited email. It does not change or hide this agreement.
+    ///
+    ///
+    /// - Remark: HTTP `PUT /v1/agreements/{agreementId}/block`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/block/put(blockCreator)`.
+    internal func blockCreator(
+        path: Operations.BlockCreator.Input.Path,
+        headers: Operations.BlockCreator.Input.Headers = .init()
+    ) async throws -> Operations.BlockCreator.Output {
+        try await blockCreator(Operations.BlockCreator.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// For the invitee, undo a block
+    ///
+    /// - Remark: HTTP `DELETE /v1/agreements/{agreementId}/block`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/block/delete(unblockCreator)`.
+    internal func unblockCreator(
+        path: Operations.UnblockCreator.Input.Path,
+        headers: Operations.UnblockCreator.Input.Headers = .init()
+    ) async throws -> Operations.UnblockCreator.Output {
+        try await unblockCreator(Operations.UnblockCreator.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Report an agreement privately for review. The other person is not told.
+    ///
+    /// - Remark: HTTP `POST /v1/agreements/{agreementId}/reports`.
+    /// - Remark: Generated from `#/paths//v1/agreements/{agreementId}/reports/post(reportAgreement)`.
+    internal func reportAgreement(
+        path: Operations.ReportAgreement.Input.Path,
+        headers: Operations.ReportAgreement.Input.Headers = .init(),
+        body: Operations.ReportAgreement.Input.Body
+    ) async throws -> Operations.ReportAgreement.Output {
+        try await reportAgreement(Operations.ReportAgreement.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// The notice for a link holder, without any terms. With the bearer token of someone who has proved control of the invited email, it also names the agreement to open.
+    ///
+    ///
+    /// - Remark: HTTP `GET /v1/invitations/{token}`.
+    /// - Remark: Generated from `#/paths//v1/invitations/{token}/get(getInvitation)`.
+    internal func getInvitation(
+        path: Operations.GetInvitation.Input.Path,
+        headers: Operations.GetInvitation.Input.Headers = .init()
+    ) async throws -> Operations.GetInvitation.Output {
+        try await getInvitation(Operations.GetInvitation.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Send a one-time code to the invited email, which the link holder never types or sees. Finish with createSession, as for sign-in.
+    ///
+    ///
+    /// - Remark: HTTP `POST /v1/invitations/{token}/challenges`.
+    /// - Remark: Generated from `#/paths//v1/invitations/{token}/challenges/post(createInvitationChallenge)`.
+    internal func createInvitationChallenge(
+        path: Operations.CreateInvitationChallenge.Input.Path,
+        headers: Operations.CreateInvitationChallenge.Input.Headers = .init()
+    ) async throws -> Operations.CreateInvitationChallenge.Output {
+        try await createInvitationChallenge(Operations.CreateInvitationChallenge.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Anyone holding a link may report it privately, without a code or an account
+    ///
+    /// - Remark: HTTP `POST /v1/invitations/{token}/reports`.
+    /// - Remark: Generated from `#/paths//v1/invitations/{token}/reports/post(reportInvitation)`.
+    internal func reportInvitation(
+        path: Operations.ReportInvitation.Input.Path,
+        headers: Operations.ReportInvitation.Input.Headers = .init(),
+        body: Operations.ReportInvitation.Input.Body
+    ) async throws -> Operations.ReportInvitation.Output {
+        try await reportInvitation(Operations.ReportInvitation.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
     }
 }
 

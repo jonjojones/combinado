@@ -23,6 +23,9 @@ class AuthModel(private val service: AuthService, private val store: SessionStor
     /** A check that started before a sign-in or sign-out must not overwrite its result. */
     private var generation = 0
 
+    /** Each sign-in attempt has a number. A result that arrives after Cancel belongs to an old one. */
+    private var signIns = 0
+
     suspend fun refresh() {
         val mine = ++generation
         val token = try {
@@ -45,34 +48,54 @@ class AuthModel(private val service: AuthService, private val store: SessionStor
         }
     }
 
-    fun beginSignIn() = mutableState.update { it.copy(signingIn = true, pending = null, error = null) }
+    fun beginSignIn() {
+        signIns++
+        mutableState.update { it.copy(signingIn = true, pending = null, error = null) }
+    }
 
-    fun cancelSignIn() = mutableState.update { it.copy(signingIn = false, pending = null, error = null) }
+    fun cancelSignIn() {
+        signIns++
+        mutableState.update { it.copy(signingIn = false, pending = null, error = null) }
+    }
 
-    fun askForAnotherCode() = mutableState.update { it.copy(pending = null, error = null) }
+    fun askForAnotherCode() {
+        signIns++
+        mutableState.update { it.copy(pending = null, error = null) }
+    }
 
     suspend fun sendCode(email: String) = whileBusy {
-        when (val result = service.start(email)) {
+        val mine = signIns
+        val result = service.start(email)
+        if (mine != signIns) return@whileBusy
+        when (result) {
             is AuthResult.Done -> mutableState.update { it.copy(pending = result.value) }
             is AuthResult.Failed -> mutableState.update { it.copy(error = result.error) }
         }
     }
 
     suspend fun enterCode(code: String) = whileBusy {
+        val mine = signIns
         val pending = state.value.pending ?: return@whileBusy
         when (val result = service.finish(pending.challengeId, code)) {
-            is AuthResult.Failed -> mutableState.update { it.copy(error = result.error) }
+            is AuthResult.Failed -> if (mine == signIns) mutableState.update { it.copy(error = result.error) }
             is AuthResult.Done -> {
+                // Cancelled while the code was checked: keep nothing and end the session it opened.
+                if (mine != signIns) {
+                    service.revoke(result.value)
+                    return@whileBusy
+                }
                 generation++
-                if (attempt { store.save(result.value) }) {
+                val saved = attempt { store.save(result.value) }
+                if (saved && mine == signIns) {
                     generation++
                     mutableState.update {
                         it.copy(account = AccountState.SignedIn, signingIn = false, pending = null)
                     }
-                } else {
-                    service.revoke(result.value)
-                    mutableState.update { it.copy(error = AuthError.Storage) }
+                    return@whileBusy
                 }
+                if (saved) attempt { store.clear() } // cancelled while saving
+                service.revoke(result.value)
+                if (mine == signIns) mutableState.update { it.copy(error = AuthError.Storage) }
             }
         }
     }
