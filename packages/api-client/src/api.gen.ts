@@ -65,11 +65,226 @@ export interface Health {
   version: string;
 }
 
+export type FieldProblemProblem = typeof FieldProblemProblem[keyof typeof FieldProblemProblem];
+
+
+export const FieldProblemProblem = {
+  required: 'required',
+  too_long: 'too_long',
+  invalid_characters: 'invalid_characters',
+  invalid: 'invalid',
+} as const;
+
+export interface FieldProblem {
+  /** A Terms property name. */
+  field: string;
+  problem: FieldProblemProblem;
+}
+
 export interface Error {
   /** Stable machine-readable code. Clients localize from this, never from message. */
   code: string;
   message: string;
   request_id: string;
+  /** For invalid_terms, which fields need attention. Never echoes what was typed. */
+  fields?: FieldProblem[];
+}
+
+export type Role = typeof Role[keyof typeof Role];
+
+
+export const Role = {
+  creator: 'creator',
+  invitee: 'invitee',
+} as const;
+
+/**
+ * Provisional names until counsel reviews them (D5).
+ */
+export type AgreementState = typeof AgreementState[keyof typeof AgreementState];
+
+
+export const AgreementState = {
+  draft: 'draft',
+  awaiting_acceptance: 'awaiting_acceptance',
+  active: 'active',
+  declined: 'declined',
+  withdrawn: 'withdrawn',
+  expired: 'expired',
+} as const;
+
+export type VersionState = typeof VersionState[keyof typeof VersionState];
+
+
+export const VersionState = {
+  draft: 'draft',
+  discarded: 'discarded',
+  sent: 'sent',
+  active: 'active',
+  declined: 'declined',
+  withdrawn: 'withdrawn',
+  expired: 'expired',
+  superseded: 'superseded',
+  replaced: 'replaced',
+} as const;
+
+export type EventType = typeof EventType[keyof typeof EventType];
+
+
+export const EventType = {
+  agreement_created: 'agreement_created',
+  draft_started: 'draft_started',
+  draft_discarded: 'draft_discarded',
+  version_sent: 'version_sent',
+  version_accepted: 'version_accepted',
+  version_activated: 'version_activated',
+  version_declined: 'version_declined',
+  version_withdrawn: 'version_withdrawn',
+  version_expired: 'version_expired',
+  version_superseded: 'version_superseded',
+  version_replaced: 'version_replaced',
+  content_restricted: 'content_restricted',
+  content_erased: 'content_erased',
+} as const;
+
+/**
+ * What both people accept. There is deliberately no category, rate, interest, penalty or index. Empty strings mean "not filled in yet".
+ */
+export interface Terms {
+  /** Up to 80 characters. */
+  creator_name: string;
+  /** Up to 80 characters. */
+  invitee_name: string;
+  /** Up to 2000 characters. Line breaks allowed. */
+  what: string;
+  /** How both will know it is done. Up to 500 characters. */
+  done_when: string;
+  /** "" (not chosen), "date" or "no_date". Must be chosen to send. */
+  due: string;
+  /** YYYY-MM-DD when due is "date", otherwise "". */
+  due_date: string;
+  /** A fixed amount in centavos, 0 for none. A record only; no money moves. */
+  amount_cents: number;
+  /** "BRL" with an amount, otherwise "". */
+  currency: string;
+}
+
+export interface NewAgreement {
+  /** Optional, lowercase letters, digits and underscores. Not a category. */
+  template_id?: string;
+  terms: Terms;
+}
+
+export interface Version {
+  id: string;
+  /** 0 for a draft, which only its author can see. */
+  number: number;
+  /** The version a proposed change is based on. */
+  base_id?: string;
+  author: Role;
+  state: VersionState;
+  content_available: boolean;
+  terms?: Terms;
+  /** Only for the caller's own versions; drafting is private. */
+  created_at?: string;
+  sent_at?: string;
+  expires_at?: string;
+  accepted_by: Role[];
+}
+
+export interface Event {
+  seq: number;
+  type: EventType;
+  actor?: Role;
+  version_id: string;
+  at: string;
+}
+
+export interface Agreement {
+  id: string;
+  template_id?: string;
+  role: Role;
+  state: AgreementState;
+  /** An active agreement with a proposed change waiting for a response. */
+  change_pending: boolean;
+  /** The invitee has proved control of the invited email. */
+  invitee_joined: boolean;
+  /** Only ever true for the invitee who blocked the creator. */
+  blocked: boolean;
+  versions: Version[];
+  events: Event[];
+}
+
+export interface AgreementSummary {
+  id: string;
+  role: Role;
+  state: AgreementState;
+  change_pending: boolean;
+  /** An offer is waiting for this person's answer. */
+  needs_response: boolean;
+  /** The start of "what", from the latest version this person can see. */
+  title: string;
+  other_name: string;
+  updated_at: string;
+}
+
+export interface AgreementList {
+  items: AgreementSummary[];
+}
+
+export interface Affirmation {
+  /** The person affirmed they are 18 or older (text accept.adult). */
+  adult_affirmed: boolean;
+  /** The person agreed to accept by this method (text accept.method). */
+  method_affirmed: boolean;
+}
+
+export interface SendRequest {
+  adult_affirmed: boolean;
+  method_affirmed: boolean;
+  /** Needed until the invitee joins. Stored only to send them a code. */
+  invitee_email?: string;
+}
+
+export interface Invitation {
+  /** A secret for the share link. It is shown once and never stored in readable form. */
+  token: string;
+  expires_at: string;
+}
+
+export interface SentAgreement {
+  agreement: Agreement;
+  invitation?: Invitation;
+}
+
+export type InvitationNoticeState = typeof InvitationNoticeState[keyof typeof InvitationNoticeState];
+
+
+export const InvitationNoticeState = {
+  open: 'open',
+  closed: 'closed',
+} as const;
+
+export interface InvitationNotice {
+  state: InvitationNoticeState;
+  /** A masked form of the invited email, so the holder knows where the code goes. */
+  email_hint: string;
+  /** Only for someone who proved control of the invited email. */
+  agreement_id?: string;
+}
+
+export type ReportRequestReason = typeof ReportRequestReason[keyof typeof ReportRequestReason];
+
+
+export const ReportRequestReason = {
+  spam: 'spam',
+  abuse: 'abuse',
+  scam: 'scam',
+  other: 'other',
+} as const;
+
+export interface ReportRequest {
+  reason: ReportRequestReason;
 }
 
 /**
@@ -415,4 +630,1094 @@ export const revokeSession = async ( options?: RequestInit): Promise<revokeSessi
 
   const data: revokeSessionResponse['data'] = body ? JSON.parse(body) : undefined
   return { data, status: res.status, headers: res.headers } as revokeSessionResponse
+}
+
+
+
+export type listAgreementsResponse200 = {
+  data: AgreementList
+  status: 200
+}
+
+export type listAgreementsResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type listAgreementsResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type listAgreementsResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type listAgreementsResponseSuccess = (listAgreementsResponse200) & {
+  headers: Headers;
+};
+export type listAgreementsResponseError = (listAgreementsResponse401 | listAgreementsResponse405 | listAgreementsResponse500) & {
+  headers: Headers;
+};
+
+export type listAgreementsResponse = (listAgreementsResponseSuccess | listAgreementsResponseError)
+
+export const getListAgreementsUrl = () => {
+
+
+
+
+  return `/v1/agreements`
+}
+
+/**
+ * @summary The agreements the signed-in person takes part in, newest activity first
+ */
+export const listAgreements = async ( options?: RequestInit): Promise<listAgreementsResponse> => {
+
+  const res = await fetch(getListAgreementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listAgreementsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listAgreementsResponse
+}
+
+
+
+export type createAgreementResponse201 = {
+  data: Agreement
+  status: 201
+}
+
+export type createAgreementResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type createAgreementResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type createAgreementResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type createAgreementResponseSuccess = (createAgreementResponse201) & {
+  headers: Headers;
+};
+export type createAgreementResponseError = (createAgreementResponse400 | createAgreementResponse401 | createAgreementResponse500) & {
+  headers: Headers;
+};
+
+export type createAgreementResponse = (createAgreementResponseSuccess | createAgreementResponseError)
+
+export const getCreateAgreementUrl = () => {
+
+
+
+
+  return `/v1/agreements`
+}
+
+/**
+ * @summary Start an agreement as a private draft. Nothing is sent.
+ */
+export const createAgreement = async (newAgreement: NewAgreement, options?: RequestInit): Promise<createAgreementResponse> => {
+
+  const res = await fetch(getCreateAgreementUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', newAgreement, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: createAgreementResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as createAgreementResponse
+}
+
+
+
+export type getAgreementResponse200 = {
+  data: Agreement
+  status: 200
+}
+
+export type getAgreementResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type getAgreementResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type getAgreementResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type getAgreementResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type getAgreementResponseSuccess = (getAgreementResponse200) & {
+  headers: Headers;
+};
+export type getAgreementResponseError = (getAgreementResponse401 | getAgreementResponse404 | getAgreementResponse405 | getAgreementResponse500) & {
+  headers: Headers;
+};
+
+export type getAgreementResponse = (getAgreementResponseSuccess | getAgreementResponseError)
+
+export const getGetAgreementUrl = (agreementId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}`
+}
+
+/**
+ * @summary Everything this participant may see. Looking is never recorded or treated as acceptance.
+ */
+export const getAgreement = async (agreementId: string, options?: RequestInit): Promise<getAgreementResponse> => {
+
+  const res = await fetch(getGetAgreementUrl(agreementId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAgreementResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getAgreementResponse
+}
+
+
+
+export type startDraftResponse200 = {
+  data: Agreement
+  status: 200
+}
+
+export type startDraftResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type startDraftResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type startDraftResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type startDraftResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type startDraftResponseSuccess = (startDraftResponse200) & {
+  headers: Headers;
+};
+export type startDraftResponseError = (startDraftResponse401 | startDraftResponse404 | startDraftResponse409 | startDraftResponse500) & {
+  headers: Headers;
+};
+
+export type startDraftResponse = (startDraftResponseSuccess | startDraftResponseError)
+
+export const getStartDraftUrl = (agreementId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/drafts`
+}
+
+/**
+ * @summary Get a private draft to propose a change, based on what is on the table now. Returns the existing draft if it is still current.
+
+ */
+export const startDraft = async (agreementId: string, options?: RequestInit): Promise<startDraftResponse> => {
+
+  const res = await fetch(getStartDraftUrl(agreementId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: startDraftResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as startDraftResponse
+}
+
+
+
+export type editDraftResponse200 = {
+  data: Agreement
+  status: 200
+}
+
+export type editDraftResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type editDraftResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type editDraftResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type editDraftResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type editDraftResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type editDraftResponseSuccess = (editDraftResponse200) & {
+  headers: Headers;
+};
+export type editDraftResponseError = (editDraftResponse400 | editDraftResponse401 | editDraftResponse404 | editDraftResponse409 | editDraftResponse500) & {
+  headers: Headers;
+};
+
+export type editDraftResponse = (editDraftResponseSuccess | editDraftResponseError)
+
+export const getEditDraftUrl = (agreementId: string,
+    versionId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/versions/${versionId}/terms`
+}
+
+/**
+ * @summary Replace the terms of the caller's own draft. Gaps are allowed until it is sent.
+ */
+export const editDraft = async (agreementId: string,
+    versionId: string,
+    terms: Terms, options?: RequestInit): Promise<editDraftResponse> => {
+
+  const res = await fetch(getEditDraftUrl(agreementId,versionId),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', terms, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: editDraftResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as editDraftResponse
+}
+
+
+
+export type sendVersionResponse200 = {
+  data: SentAgreement
+  status: 200
+}
+
+export type sendVersionResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type sendVersionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type sendVersionResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type sendVersionResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type sendVersionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type sendVersionResponse503 = {
+  data: ErrorResponse
+  status: 503
+}
+
+export type sendVersionResponseSuccess = (sendVersionResponse200) & {
+  headers: Headers;
+};
+export type sendVersionResponseError = (sendVersionResponse400 | sendVersionResponse401 | sendVersionResponse404 | sendVersionResponse409 | sendVersionResponse500 | sendVersionResponse503) & {
+  headers: Headers;
+};
+
+export type sendVersionResponse = (sendVersionResponseSuccess | sendVersionResponseError)
+
+export const getSendVersionUrl = (agreementId: string,
+    versionId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/versions/${versionId}/send`
+}
+
+/**
+ * @summary Freeze the caller's draft, record the caller's own explicit acceptance of it, and open it for the other person. Before the invitee has joined, this needs the invitee's email and returns a new invitation token, shown only here.
+
+ */
+export const sendVersion = async (agreementId: string,
+    versionId: string,
+    sendRequest: SendRequest, options?: RequestInit): Promise<sendVersionResponse> => {
+
+  const res = await fetch(getSendVersionUrl(agreementId,versionId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', sendRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: sendVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as sendVersionResponse
+}
+
+
+
+export type acceptVersionResponse200 = {
+  data: Agreement
+  status: 200
+}
+
+export type acceptVersionResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type acceptVersionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type acceptVersionResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type acceptVersionResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type acceptVersionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type acceptVersionResponseSuccess = (acceptVersionResponse200) & {
+  headers: Headers;
+};
+export type acceptVersionResponseError = (acceptVersionResponse400 | acceptVersionResponse401 | acceptVersionResponse404 | acceptVersionResponse409 | acceptVersionResponse500) & {
+  headers: Headers;
+};
+
+export type acceptVersionResponse = (acceptVersionResponseSuccess | acceptVersionResponseError)
+
+export const getAcceptVersionUrl = (agreementId: string,
+    versionId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/versions/${versionId}/accept`
+}
+
+/**
+ * @summary Record the caller's explicit acceptance of this exact version. It becomes active only when both people have accepted it. Control of the email is not proof of identity.
+
+ */
+export const acceptVersion = async (agreementId: string,
+    versionId: string,
+    affirmation: Affirmation, options?: RequestInit): Promise<acceptVersionResponse> => {
+
+  const res = await fetch(getAcceptVersionUrl(agreementId,versionId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', affirmation, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: acceptVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as acceptVersionResponse
+}
+
+
+
+export type declineVersionResponse200 = {
+  data: Agreement
+  status: 200
+}
+
+export type declineVersionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type declineVersionResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type declineVersionResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type declineVersionResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type declineVersionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type declineVersionResponseSuccess = (declineVersionResponse200) & {
+  headers: Headers;
+};
+export type declineVersionResponseError = (declineVersionResponse401 | declineVersionResponse403 | declineVersionResponse404 | declineVersionResponse409 | declineVersionResponse500) & {
+  headers: Headers;
+};
+
+export type declineVersionResponse = (declineVersionResponseSuccess | declineVersionResponseError)
+
+export const getDeclineVersionUrl = (agreementId: string,
+    versionId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/versions/${versionId}/decline`
+}
+
+/**
+ * @summary Decline an offer made to the caller. No reason is needed.
+ */
+export const declineVersion = async (agreementId: string,
+    versionId: string, options?: RequestInit): Promise<declineVersionResponse> => {
+
+  const res = await fetch(getDeclineVersionUrl(agreementId,versionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: declineVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as declineVersionResponse
+}
+
+
+
+export type withdrawVersionResponse200 = {
+  data: Agreement
+  status: 200
+}
+
+export type withdrawVersionResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type withdrawVersionResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type withdrawVersionResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type withdrawVersionResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type withdrawVersionResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type withdrawVersionResponseSuccess = (withdrawVersionResponse200) & {
+  headers: Headers;
+};
+export type withdrawVersionResponseError = (withdrawVersionResponse401 | withdrawVersionResponse403 | withdrawVersionResponse404 | withdrawVersionResponse409 | withdrawVersionResponse500) & {
+  headers: Headers;
+};
+
+export type withdrawVersionResponse = (withdrawVersionResponseSuccess | withdrawVersionResponseError)
+
+export const getWithdrawVersionUrl = (agreementId: string,
+    versionId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/versions/${versionId}/withdraw`
+}
+
+/**
+ * @summary Withdraw an offer the caller made, before it is active
+ */
+export const withdrawVersion = async (agreementId: string,
+    versionId: string, options?: RequestInit): Promise<withdrawVersionResponse> => {
+
+  const res = await fetch(getWithdrawVersionUrl(agreementId,versionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: withdrawVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as withdrawVersionResponse
+}
+
+
+
+export type renewInvitationResponse201 = {
+  data: Invitation
+  status: 201
+}
+
+export type renewInvitationResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type renewInvitationResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type renewInvitationResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type renewInvitationResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type renewInvitationResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type renewInvitationResponseSuccess = (renewInvitationResponse201) & {
+  headers: Headers;
+};
+export type renewInvitationResponseError = (renewInvitationResponse401 | renewInvitationResponse403 | renewInvitationResponse404 | renewInvitationResponse409 | renewInvitationResponse500) & {
+  headers: Headers;
+};
+
+export type renewInvitationResponse = (renewInvitationResponseSuccess | renewInvitationResponseError)
+
+export const getRenewInvitationUrl = (agreementId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/invitation`
+}
+
+/**
+ * @summary For the creator who lost the link: replace the invitation with a new token for the same email. Earlier links stop working.
+
+ */
+export const renewInvitation = async (agreementId: string, options?: RequestInit): Promise<renewInvitationResponse> => {
+
+  const res = await fetch(getRenewInvitationUrl(agreementId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: renewInvitationResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as renewInvitationResponse
+}
+
+
+
+export type blockCreatorResponse204 = {
+  data: void
+  status: 204
+}
+
+export type blockCreatorResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type blockCreatorResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type blockCreatorResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type blockCreatorResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type blockCreatorResponseSuccess = (blockCreatorResponse204) & {
+  headers: Headers;
+};
+export type blockCreatorResponseError = (blockCreatorResponse401 | blockCreatorResponse403 | blockCreatorResponse404 | blockCreatorResponse500) & {
+  headers: Headers;
+};
+
+export type blockCreatorResponse = (blockCreatorResponseSuccess | blockCreatorResponseError)
+
+export const getBlockCreatorUrl = (agreementId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/block`
+}
+
+/**
+ * @summary For the invitee: stop new invitations from this agreement's creator to the invited email. It does not change or hide this agreement.
+
+ */
+export const blockCreator = async (agreementId: string, options?: RequestInit): Promise<blockCreatorResponse> => {
+
+  const res = await fetch(getBlockCreatorUrl(agreementId),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: blockCreatorResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as blockCreatorResponse
+}
+
+
+
+export type unblockCreatorResponse204 = {
+  data: void
+  status: 204
+}
+
+export type unblockCreatorResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type unblockCreatorResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type unblockCreatorResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type unblockCreatorResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type unblockCreatorResponseSuccess = (unblockCreatorResponse204) & {
+  headers: Headers;
+};
+export type unblockCreatorResponseError = (unblockCreatorResponse401 | unblockCreatorResponse403 | unblockCreatorResponse404 | unblockCreatorResponse500) & {
+  headers: Headers;
+};
+
+export type unblockCreatorResponse = (unblockCreatorResponseSuccess | unblockCreatorResponseError)
+
+export const getUnblockCreatorUrl = (agreementId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/block`
+}
+
+/**
+ * @summary For the invitee, undo a block
+ */
+export const unblockCreator = async (agreementId: string, options?: RequestInit): Promise<unblockCreatorResponse> => {
+
+  const res = await fetch(getUnblockCreatorUrl(agreementId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unblockCreatorResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as unblockCreatorResponse
+}
+
+
+
+export type reportAgreementResponse204 = {
+  data: void
+  status: 204
+}
+
+export type reportAgreementResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type reportAgreementResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type reportAgreementResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type reportAgreementResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type reportAgreementResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type reportAgreementResponseSuccess = (reportAgreementResponse204) & {
+  headers: Headers;
+};
+export type reportAgreementResponseError = (reportAgreementResponse400 | reportAgreementResponse401 | reportAgreementResponse404 | reportAgreementResponse429 | reportAgreementResponse500) & {
+  headers: Headers;
+};
+
+export type reportAgreementResponse = (reportAgreementResponseSuccess | reportAgreementResponseError)
+
+export const getReportAgreementUrl = (agreementId: string,) => {
+
+
+
+
+  return `/v1/agreements/${agreementId}/reports`
+}
+
+/**
+ * @summary Report an agreement privately for review. The other person is not told.
+ */
+export const reportAgreement = async (agreementId: string,
+    reportRequest: ReportRequest, options?: RequestInit): Promise<reportAgreementResponse> => {
+
+  const res = await fetch(getReportAgreementUrl(agreementId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', reportRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: reportAgreementResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as reportAgreementResponse
+}
+
+
+
+export type getInvitationResponse200 = {
+  data: InvitationNotice
+  status: 200
+}
+
+export type getInvitationResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type getInvitationResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type getInvitationResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type getInvitationResponseSuccess = (getInvitationResponse200) & {
+  headers: Headers;
+};
+export type getInvitationResponseError = (getInvitationResponse404 | getInvitationResponse405 | getInvitationResponse500) & {
+  headers: Headers;
+};
+
+export type getInvitationResponse = (getInvitationResponseSuccess | getInvitationResponseError)
+
+export const getGetInvitationUrl = (token: string,) => {
+
+
+
+
+  return `/v1/invitations/${token}`
+}
+
+/**
+ * @summary The notice for a link holder, without any terms. With the bearer token of someone who has proved control of the invited email, it also names the agreement to open.
+
+ */
+export const getInvitation = async (token: string, options?: RequestInit): Promise<getInvitationResponse> => {
+
+  const res = await fetch(getGetInvitationUrl(token),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getInvitationResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getInvitationResponse
+}
+
+
+
+export type createInvitationChallengeResponse202 = {
+  data: Challenge
+  status: 202
+}
+
+export type createInvitationChallengeResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type createInvitationChallengeResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type createInvitationChallengeResponse409 = {
+  data: ErrorResponse
+  status: 409
+}
+
+export type createInvitationChallengeResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type createInvitationChallengeResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type createInvitationChallengeResponse503 = {
+  data: ErrorResponse
+  status: 503
+}
+
+export type createInvitationChallengeResponseSuccess = (createInvitationChallengeResponse202) & {
+  headers: Headers;
+};
+export type createInvitationChallengeResponseError = (createInvitationChallengeResponse404 | createInvitationChallengeResponse405 | createInvitationChallengeResponse409 | createInvitationChallengeResponse429 | createInvitationChallengeResponse500 | createInvitationChallengeResponse503) & {
+  headers: Headers;
+};
+
+export type createInvitationChallengeResponse = (createInvitationChallengeResponseSuccess | createInvitationChallengeResponseError)
+
+export const getCreateInvitationChallengeUrl = (token: string,) => {
+
+
+
+
+  return `/v1/invitations/${token}/challenges`
+}
+
+/**
+ * @summary Send a one-time code to the invited email, which the link holder never types or sees. Finish with createSession, as for sign-in.
+
+ */
+export const createInvitationChallenge = async (token: string, options?: RequestInit): Promise<createInvitationChallengeResponse> => {
+
+  const res = await fetch(getCreateInvitationChallengeUrl(token),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: createInvitationChallengeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as createInvitationChallengeResponse
+}
+
+
+
+export type reportInvitationResponse204 = {
+  data: void
+  status: 204
+}
+
+export type reportInvitationResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type reportInvitationResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type reportInvitationResponse405 = {
+  data: ErrorResponse
+  status: 405
+}
+
+export type reportInvitationResponse429 = {
+  data: ErrorResponse
+  status: 429
+}
+
+export type reportInvitationResponse500 = {
+  data: ErrorResponse
+  status: 500
+}
+
+export type reportInvitationResponseSuccess = (reportInvitationResponse204) & {
+  headers: Headers;
+};
+export type reportInvitationResponseError = (reportInvitationResponse400 | reportInvitationResponse404 | reportInvitationResponse405 | reportInvitationResponse429 | reportInvitationResponse500) & {
+  headers: Headers;
+};
+
+export type reportInvitationResponse = (reportInvitationResponseSuccess | reportInvitationResponseError)
+
+export const getReportInvitationUrl = (token: string,) => {
+
+
+
+
+  return `/v1/invitations/${token}/reports`
+}
+
+/**
+ * @summary Anyone holding a link may report it privately, without a code or an account
+ */
+export const reportInvitation = async (token: string,
+    reportRequest: ReportRequest, options?: RequestInit): Promise<reportInvitationResponse> => {
+
+  const res = await fetch(getReportInvitationUrl(token),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', reportRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: reportInvitationResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as reportInvitationResponse
 }

@@ -83,9 +83,13 @@ func bearer(r *http.Request) string {
 
 // readJSON takes one small JSON object of known fields. Its errors never echo the input.
 func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
+	return readJSONLimit(w, r, v, maxAuthBody)
+}
+
+func readJSONLimit(w http.ResponseWriter, r *http.Request, v any, limit int64) bool {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err == nil && media == "application/json" {
-		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxAuthBody))
+		d := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit))
 		d.DisallowUnknownFields()
 		if d.Decode(v) == nil && errors.Is(d.Decode(&struct{}{}), io.EOF) {
 			return true
