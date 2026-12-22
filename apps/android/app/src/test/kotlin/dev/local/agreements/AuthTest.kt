@@ -124,6 +124,62 @@ class AuthTest {
         assertEquals("new", store.token)
     }
 
+    /** Holds start and finish until the test lets them answer. */
+    private class SlowService : AuthService {
+        val started = CompletableDeferred<Unit>()
+        val finished = CompletableDeferred<Unit>()
+        val revoked = mutableListOf<String>()
+        override suspend fun start(email: String): AuthResult<PendingCode> {
+            started.await()
+            return AuthResult.Done(PendingCode("id", 10))
+        }
+
+        override suspend fun finish(challengeId: String, code: String): AuthResult<String> {
+            finished.await()
+            return AuthResult.Done("late")
+        }
+
+        override suspend fun check(token: String) = SessionCheck.Invalid
+        override suspend fun revoke(token: String) {
+            revoked += token
+        }
+    }
+
+    @Test
+    fun cancelWhileCheckingTheCodeStoresNothingAndRevokes() = runBlocking {
+        val service = SlowService()
+        val store = FakeStore()
+        val model = AuthModel(service, store)
+        model.refresh()
+        model.beginSignIn()
+        service.started.complete(Unit)
+        model.sendCode("a@example.com")
+        val entering = launch { model.enterCode("123456") }
+        yield()
+        model.cancelSignIn()
+        service.finished.complete(Unit)
+        entering.join()
+        assertEquals(AccountState.SignedOut, model.state.value.account)
+        assertFalse(model.state.value.signingIn)
+        assertNull(store.token)
+        assertEquals(listOf("late"), service.revoked.toList())
+    }
+
+    @Test
+    fun lateCodeRequestAfterCancelLeavesNoPendingCode() = runBlocking {
+        val service = SlowService()
+        val model = AuthModel(service, FakeStore())
+        model.beginSignIn()
+        val sending = launch { model.sendCode("a@example.com") }
+        yield()
+        model.cancelSignIn()
+        model.beginSignIn() // a new attempt must start clean too
+        service.started.complete(Unit)
+        sending.join()
+        assertNull(model.state.value.pending)
+        assertFalse(model.state.value.busy)
+    }
+
     @Test
     fun tokenThatCannotBeStoredIsRevoked() = runBlocking {
         val service = FakeService(SessionCheck.Valid)
