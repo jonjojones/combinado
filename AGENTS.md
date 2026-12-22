@@ -7,15 +7,18 @@ Before changing code or product behavior, read:
 1. [Product brief](docs/PRODUCT_BRIEF.md)
 2. [Architecture](docs/ARCHITECTURE.md)
 3. [Implementation guide](docs/IMPLEMENTATION_GUIDE.md)
-4. [Research notes](docs/RESEARCH.md) for legal, privacy, and platform constraints
-5. [Owner decisions](docs/DECISIONS.md), which take precedence where the documents above are less specific
-6. [Score design](docs/SCORING.md) before any work touching reputation
+4. [Owner decisions](docs/DECISIONS.md), which take precedence where the other documents are less specific. Rows under "Proposed" are not approved
+5. [Data model](docs/DATA_MODEL.md) before any migration
+6. [Research notes](docs/RESEARCH.md) for legal, privacy, and platform constraints
+7. [Score design](docs/SCORING.md) before any work touching reputation
 
 These are the current product and technical decisions. If a task conflicts with them, explain the conflict and ask the project owner before expanding scope.
 
 ## Product and platform
 
-- Build a Brazilian Portuguese-first product for recording and managing agreements, not a document-signing service.
+- Build a Brazilian Portuguese-first product for recording and managing agreements, not a document-signing service. Agreements are how people arrive. Identity, history and ownership records built from them are the long-term product (D26).
+- Combinado is not an official identity issuer, credit bureau, property registry or financial intermediary. Never say or imply that it is.
+- Identity checks, public profiles, item records and shared history are optional. Nobody needs them to answer an invitation, and not having them must never look like a warning.
 - The product is for everyday agreements between any people. It is not a lending or borrowing app: no loan category, loan templates, interest calculation, or lending language in product and store copy.
 - The product is for adults only (18+), including invitees who respond. Do not collect CPF or documents to enforce this; the age-assurance method requires legal review.
 - Use one product and one flow for everyone; do not split individual and professional users. Professional tools are optional features, not a separate mode.
@@ -33,6 +36,8 @@ These are the current product and technical decisions. If a task conflicts with 
 - Agreement and acceptance history must be append-only at the application level. Do not describe a hash, audit log, or generated document as “tamper-proof” or legally enforceable by itself.
 - Record payment evidence and confirmations only. Do not custody, transfer, guarantee, intermediate, or lend money unless the product owner obtains legal advice and explicitly changes the scope.
 - The reputation score follows design B in `docs/SCORING.md` (owner approved 2026-12-16): disputes, declines, blocks, and reports never count, and it is never public by default. It may be built behind a feature flag that is off by default and tested on synthetic data. Do not collect signals for it or compute it on real user data until counsel has signed off in writing.
+- A shared history shows facts in one context, with counts and dates. It is off until its owner turns it on, and follows the same legal gate as the score.
+- An item record says what its holder or two people stated. It is never title or proof of lawful ownership.
 - Never create public debtor lists, credit scores, or default public ratings.
 - AI output is a proposal only. A person must review and explicitly approve every term; AI must never accept or amend an agreement on anyone's behalf.
 

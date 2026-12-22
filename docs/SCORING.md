@@ -4,6 +4,8 @@
 
 **Correction, 2026-12-16:** when B was approved, the reference code counted disputes in the per-person weight, so a dispute could move or erase a score, contrary to this document and to what the owner was told. The code is fixed, `test_invariant.py` guards it, and the numbers below come from the corrected code.
 
+**Not the shareable history.** The proposed "Combinado Score" (D29) is a set of factual counts by context, described in [ARCHITECTURE.md, section 8](ARCHITECTURE.md#8-combinado-score-factual-history-stage-9). It is separate from this design and waits for the same legal gate.
+
 ## What it measures
 
 The probability that a person does what they explicitly agreed to do, with uncertainty. It does not measure character, wealth, or creditworthiness.

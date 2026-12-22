@@ -2,6 +2,8 @@
 
 State at the end of the working session on 2026-12-22. The work is merged into `main` (pull request #1).
 
+**Later the same day** the owner adopted the platform vision (D26-D28), and the product, technical, data and build documents were rewritten for it. No code changed. The next slice is 3.1 in the [implementation guide](IMPLEMENTATION_GUIDE.md).
+
 [AGENTS.md](../AGENTS.md) and [DECISIONS.md](DECISIONS.md) are the authority; read them and the documents they list first. This file records state and grants no approvals. Update or delete it when it goes stale.
 
 ## Where things stand
@@ -54,6 +56,7 @@ The native apps open no invitation links: the invitee uses the web, which needs 
 | GitHub billing | Every run fails with "recent account payments have failed or your spending limit needs to be increased". |
 | Email provider | Needs approval and a privacy assessment. Both sign-in and invitations depend on it. |
 | Decisions D11-D20 | Open, except the parts of D19 and D20 noted in DECISIONS.md. D11 (beta gate), D12 (block and report operations) and D13 (18+ method) are due now that Stage 2's loop exists. |
+| Decisions D29-D36 | Proposed with the platform vision. Each says which slice needs it. |
 | Counsel | Schema questions in the research report, the age-assurance method, retention periods (sealed invitee emails, reports, closed invitations), and written sign-off before the score touches real data. |
 | Name, domain, Apple Team ID | Needed for native deep links (universal links and app links) and signed builds. |
 | Demo video | AGENTS.md asks for one now that the core loop works. Not recorded in this session. |

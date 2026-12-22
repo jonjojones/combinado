@@ -5,6 +5,15 @@ The public name is undecided, so internal identifiers are neutral ([decision D1]
 
 Read [AGENTS.md](AGENTS.md) before changing anything.
 
+| Document | Answers |
+|---|---|
+| [Product](docs/PRODUCT_BRIEF.md) | What we are building, for whom, and what we never say |
+| [Technical](docs/ARCHITECTURE.md) | How it works today and how the next parts fit |
+| [Data model](docs/DATA_MODEL.md) | Tables that exist and tested SQL for those to come |
+| [Build plan](docs/IMPLEMENTATION_GUIDE.md) | What to build next, and when it is done |
+| [Decisions](docs/DECISIONS.md) | What the owner has approved, and what is waiting |
+| [Handoff](docs/HANDOFF.md) | Where the last session stopped |
+
 ## Layout
 
 | Path | Contents |
